@@ -1,0 +1,2943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"/>
+<title>Pickleball Scorecard</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b1929;--card:#12283e;--card2:#1a3555;--green:#43a047;--blue:#1565c0;--red:#c62828;--yellow:#d4a843;--text:#f0f0f0;--dim:#8899aa;--r:12px;--purple:#7b1fa2;--court:#2e7d32;--court-line:#fff}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:2rem}
+header{text-align:center;padding:1rem 1rem;background:linear-gradient(180deg,#0d2137,#162d48);border-bottom:2px solid var(--yellow);box-shadow:0 2px 20px rgba(212,168,67,.12)}
+header h1{font-size:1.3rem;letter-spacing:.8px;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+h2{margin-bottom:1rem}
+.page{display:none;max-width:500px;margin:0 auto;padding:1rem}
+.page.active{display:block}
+
+/* Court background for home */
+#pg-home{position:relative;overflow:hidden}
+#pg-home::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:320px;height:200px;background:var(--court);border:3px solid var(--court-line);border-radius:4px;opacity:.06;z-index:0}
+#pg-home::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:0;height:200px;border-left:3px dashed var(--court-line);opacity:.06;z-index:0}
+#pg-home>*{position:relative;z-index:1}
+
+/* ── Buttons ── */
+.start-btn{width:100%;padding:1.2rem;font-size:1.05rem;font-weight:700;border:1px solid rgba(0,0,0,.18);border-radius:var(--r);cursor:pointer;margin-bottom:.8rem;transition:transform .1s,box-shadow .15s,filter .15s;letter-spacing:.5px}
+.start-btn:active{transform:scale(.97);filter:brightness(.95)}
+.start-btn.new{background:linear-gradient(180deg,#66bb6a 0%,#43a047 45%,#388e3c 55%,#43a047 100%);color:#fff;border-color:#2e7d32;box-shadow:0 3px 10px rgba(46,125,50,.3),inset 0 1px 0 rgba(255,255,255,.2);text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.start-btn.umpire{background:linear-gradient(180deg,#e8c547 0%,#d4a843 45%,#b8922e 55%,#d4a843 100%);color:#1a1a1a;border-color:#a07828;box-shadow:0 3px 10px rgba(180,140,40,.25),inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 1px 0 rgba(255,255,255,.2)}
+.start-btn.watch{background:linear-gradient(180deg,#e0e0e0 0%,#bdbdbd 45%,#a8a8a8 55%,#bdbdbd 100%);color:#1a1a1a;border-color:#888;box-shadow:0 3px 10px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.5);text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.start-btn.hist{background:linear-gradient(180deg,#2a3f55 0%,#1e3348 45%,#162a3e 55%,#1e3348 100%);color:var(--text);border-color:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.start-btn.admin{background:linear-gradient(180deg,#ef5350 0%,#c62828 45%,#b71c1c 55%,#c62828 100%);color:#fff;border-color:#8e1a1a;box-shadow:0 3px 10px rgba(198,40,40,.3),inset 0 1px 0 rgba(255,255,255,.15);text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.start-btn.standings{background:linear-gradient(180deg,#f5f5f5 0%,#e0e0e0 45%,#cccccc 55%,#e0e0e0 100%);color:#1a1a1a;border-color:#999;box-shadow:0 3px 10px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.6);text-shadow:0 1px 0 rgba(255,255,255,.3)}
+
+/* ── Form ── */
+label{display:block;margin-bottom:.3rem;font-size:.85rem;color:var(--dim)}
+input,select{width:100%;padding:.7rem;font-size:1rem;background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);outline:none;margin-bottom:1rem}
+input:focus,select:focus{border-color:var(--yellow)}
+.section-label{font-size:.95rem;font-weight:700;color:var(--yellow);margin:1rem 0 .5rem;border-bottom:1px solid rgba(212,168,67,.15);padding-bottom:.3rem}
+
+/* Server picker */
+.server-pick{display:flex;gap:.5rem;margin-bottom:1rem}
+.server-pick button{flex:1;padding:.7rem;font-size:.9rem;font-weight:600;border:2px solid var(--card2);border-radius:var(--r);cursor:pointer;background:var(--card2);color:var(--text);transition:all .2s}
+.server-pick button.picked{border-color:var(--yellow);background:var(--yellow);color:#111}
+
+/* ── Scoreboard ── */
+.sb-header{display:flex;justify-content:center;gap:.5rem;margin-bottom:.6rem;flex-wrap:wrap}
+.tag{background:var(--card2);padding:.3rem .7rem;border-radius:999px;font-size:.75rem;font-weight:700;text-transform:uppercase}
+.tag.live{background:var(--green);color:#111;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+.score-call{text-align:center;background:linear-gradient(180deg,var(--card),var(--card2));border-radius:var(--r);padding:.8rem;margin-bottom:.8rem;border:1px solid rgba(255,255,255,.06)}
+.score-call .call{font-size:2.2rem;font-weight:900;letter-spacing:3px;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.score-call .call-label{font-size:.7rem;color:var(--dim);margin-top:.3rem;letter-spacing:.5px}
+
+.serving-info{text-align:center;background:var(--card2);border-radius:var(--r);padding:.5rem;margin-bottom:.6rem;font-size:.85rem;border:1px solid rgba(212,168,67,.15)}
+.serving-info .serve-team{color:var(--yellow);font-weight:700}
+.serving-info .serve-num{color:var(--green);font-weight:700}
+
+.score-zone{display:flex;gap:.5rem;margin-bottom:.6rem}
+.team-box{flex:1;background:linear-gradient(180deg,var(--card),rgba(11,25,41,.95));border-radius:var(--r);padding:.8rem .4rem;text-align:center;border:2px solid rgba(255,255,255,.06);transition:all .25s;position:relative;overflow:hidden}
+.team-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:transparent;transition:background .25s}
+.team-box.serving{border-color:var(--yellow);box-shadow:0 0 20px rgba(212,168,67,.15)}
+.team-box.serving::before{background:var(--yellow)}
+.tname{font-size:.8rem;font-weight:700;margin-bottom:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.serve-badge{display:none;font-size:.65rem;font-weight:700;background:var(--yellow);color:#111;padding:.15rem .5rem;border-radius:999px;margin-bottom:.2rem}
+.team-box.serving .serve-badge{display:inline-block}
+.pts{font-size:4.2rem;font-weight:900;line-height:1;margin:.2rem 0;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,.3)}
+.t1 .pts{color:#4caf50}
+.t2 .pts{color:#e53935}
+
+.rally-btns{display:flex;gap:.5rem;margin-bottom:.6rem}
+.rally-btn{flex:1;padding:1rem .5rem;font-size:1rem;font-weight:800;border:none;border-radius:var(--r);cursor:pointer;text-align:center;line-height:1.3;transition:transform .1s;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+.rally-btn:active{transform:scale(.95)}
+.btn-point{background:linear-gradient(180deg,#66bb6a 0%,#43a047 45%,#2e7d32 60%,#388e3c 100%);color:#fff;border:1px solid #1b5e20;box-shadow:0 3px 8px rgba(46,125,50,.3),inset 0 1px 0 rgba(255,255,255,.2);text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.btn-sideout{background:linear-gradient(180deg,#e8c547 0%,#d4a843 45%,#a07828 60%,#b8922e 100%);color:#1a1a1a;border:1px solid #8a6d1e;box-shadow:0 3px 8px rgba(180,140,40,.25),inset 0 1px 0 rgba(255,255,255,.3);text-shadow:0 1px 0 rgba(255,255,255,.15)}
+
+.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem}
+.actions button{flex:1;min-width:100px;padding:.6rem;font-size:.85rem;border:none;border-radius:var(--r);cursor:pointer;font-weight:600;transition:transform .1s}
+.actions button:active{transform:scale(.95)}
+.btn-undo{background:linear-gradient(180deg,#2a3f55,#1e3348,#1a2e42);color:var(--text);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.btn-end{background:linear-gradient(180deg,#ef5350 0%,#c62828 50%,#b71c1c 100%);color:#fff;border:1px solid #8e1a1a;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+
+/* More drawer */
+.more-toggle{width:100%;padding:.6rem;font-size:.8rem;font-weight:700;background:linear-gradient(180deg,#1e3348,#162a3e);color:var(--dim);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);cursor:pointer;text-align:center;margin-bottom:.5rem;transition:background .15s}
+.more-toggle:active{background:var(--card)}
+.more-drawer{display:none;background:linear-gradient(180deg,var(--card),#0e2030);border-radius:var(--r);padding:.8rem;margin-bottom:.6rem;border:1px solid rgba(255,255,255,.06)}
+.more-drawer.open{display:block}
+.more-drawer .more-row{display:flex;gap:.5rem;margin-bottom:.5rem}
+.more-drawer .more-row:last-child{margin-bottom:0}
+
+.share-box{background:var(--card2);border-radius:var(--r);padding:1rem;text-align:center;margin-bottom:.8rem}
+.share-box p{font-size:.85rem;color:var(--dim);margin-bottom:.5rem}
+.share-box input{margin-bottom:.5rem;text-align:center;border:1px solid var(--green);background:var(--card)}
+.share-box .copy-btn{padding:.5rem 1.5rem;background:linear-gradient(180deg,#e0e0e0,#bdbdbd,#a8a8a8);color:#1a1a1a;border:1px solid #888;border-radius:var(--r);font-weight:700;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.4);text-shadow:0 1px 0 rgba(255,255,255,.3)}
+
+.winner{margin-top:.8rem;text-align:center;padding:1rem;border-radius:var(--r);font-size:1.2rem;font-weight:800;background:linear-gradient(180deg,#e8c547,#d4a843,#b8922e);color:#111;border:1px solid #a07828;box-shadow:0 4px 20px rgba(212,168,67,.3);animation:winPulse 1s ease-in-out infinite;text-shadow:0 1px 0 rgba(255,255,255,.2)}
+.winner.hide{display:none}
+@keyframes winPulse{0%,100%{box-shadow:0 4px 20px rgba(212,168,67,.25)}50%{box-shadow:0 4px 30px rgba(212,168,67,.45)}}
+.margin-box{text-align:center;background:var(--card);border-radius:var(--r);padding:.6rem;margin-bottom:.6rem;border:1px solid rgba(255,255,255,.06);font-size:.85rem}
+.margin-box .margin-val{font-size:1.4rem;font-weight:900;color:var(--yellow);margin:.2rem 0}
+.margin-box .margin-label{font-size:.72rem;color:var(--dim)}
+.margin-box.hide{display:none}
+
+/* ── Home More drawer ── */
+.home-more-toggle{width:70%;margin:0 auto .5rem;display:block;padding:.45rem .8rem;font-size:.85rem;font-weight:700;background:linear-gradient(180deg,#2a3f55,#1e3348);color:var(--dim);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);cursor:pointer;text-align:center}
+.home-more-content{display:none;width:70%;margin:0 auto}
+.home-more-content.open{display:block}
+
+/* ── Position Calculator ── */
+.calc-card{background:var(--card);border-radius:var(--r);padding:1rem;margin-bottom:1rem;border:1px solid rgba(255,255,255,.06)}
+.calc-card h3{font-size:.95rem;margin-bottom:.6rem;color:var(--yellow)}
+.calc-result{background:var(--card);border-radius:var(--r);padding:1rem;margin-top:1rem;border:1px solid rgba(255,255,255,.06)}
+.calc-result h3{font-size:.95rem;margin-bottom:.6rem;color:var(--green)}
+.calc-result .scenario{background:var(--card2);border-radius:var(--r);padding:.8rem;margin-bottom:.6rem;border-left:3px solid var(--yellow)}
+.calc-result .scenario .sc-title{font-weight:700;font-size:.9rem;margin-bottom:.3rem}
+.calc-result .scenario .sc-detail{font-size:.82rem;color:var(--dim);line-height:1.5}
+.calc-result .scenario .sc-verdict{font-size:.85rem;font-weight:700;margin-top:.4rem;padding:.4rem .6rem;border-radius:8px;display:inline-block}
+.sc-qualify{background:rgba(67,160,71,.2);color:var(--green)}
+.sc-noqualify{background:rgba(198,40,40,.2);color:var(--red)}
+.sc-maybe{background:rgba(212,168,67,.2);color:var(--yellow)}
+.calc-summary{background:linear-gradient(180deg,var(--card),#0e2030);border-radius:var(--r);padding:1rem;margin-top:1rem;border:2px solid var(--yellow);text-align:center}
+.calc-summary .big-num{font-size:2.5rem;font-weight:900;color:var(--yellow);margin:.3rem 0}
+.calc-summary .big-label{font-size:.85rem;color:var(--dim)}
+.current-standing{background:var(--card2);border-radius:var(--r);padding:.7rem;margin-bottom:1rem;font-size:.85rem}
+.current-standing table{width:100%;border-collapse:collapse;margin-top:.4rem}
+.current-standing th{background:var(--card);color:var(--dim);padding:.3rem;font-size:.7rem;text-align:center}
+.current-standing td{padding:.3rem;font-size:.8rem;text-align:center;border-bottom:1px solid var(--card)}
+.current-standing .hl{background:rgba(212,168,67,.15);font-weight:700}
+
+/* ── Game cards ── */
+.game-card{background:var(--card);border-radius:var(--r);padding:.8rem 1rem;margin-bottom:.6rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative;border:1px solid rgba(255,255,255,.05)}
+.game-card:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.game-card .teams{font-weight:600;font-size:.95rem}
+.game-card .meta{font-size:.75rem;color:var(--dim);margin-top:.2rem}
+.game-card .fscore{font-size:1.2rem;font-weight:800;font-variant-numeric:tabular-nums}
+.game-card .s1{color:var(--green)}.game-card .s2{color:var(--red)}
+.game-card .live-dot{display:inline-block;width:8px;height:8px;background:var(--green);border-radius:50%;margin-right:4px;animation:pulse 1.5s infinite}
+.empty{color:var(--dim);font-style:italic;text-align:center;padding:2rem 0}
+
+.back-btn{display:inline-block;margin-bottom:1rem;padding:.5rem 1rem;background:linear-gradient(180deg,#2a3f55,#1e3348);color:var(--text);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);cursor:pointer;font-size:.9rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.clear-btn{margin-top:1rem;padding:.6rem 1rem;background:var(--card2);color:var(--red);border:none;border-radius:var(--r);cursor:pointer;font-size:.85rem;width:100%}
+.export-btn{margin-top:.5rem;padding:.7rem 1rem;background:linear-gradient(180deg,#66bb6a,#43a047,#388e3c);color:#fff;border:1px solid #2e7d32;border-radius:var(--r);cursor:pointer;font-size:.85rem;font-weight:700;width:100%;box-shadow:inset 0 1px 0 rgba(255,255,255,.15);text-shadow:0 1px 1px rgba(0,0,0,.2)}
+
+.game-card .del-btn{position:absolute;top:6px;right:8px;background:none;border:none;color:var(--dim);font-size:1.1rem;cursor:pointer;padding:4px 6px;border-radius:6px;line-height:1}
+.game-card .del-btn:hover{color:var(--red);background:var(--card2)}
+
+/* Password box */
+.pw-box{background:var(--card);border-radius:var(--r);padding:1.5rem;text-align:center;margin-top:1rem}
+.pw-box input{text-align:center;font-size:1.1rem;letter-spacing:2px}
+.pw-box .error{color:var(--red);font-size:.85rem;margin-top:.5rem;display:none}
+
+.loading{text-align:center;padding:3rem 1rem;color:var(--dim)}
+.loading .spin{display:inline-block;width:30px;height:30px;border:3px solid var(--card2);border-top:3px solid var(--green);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:.5rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.role-badge{display:inline-block;font-size:.7rem;padding:.2rem .6rem;border-radius:999px;margin-left:.5rem;font-weight:700;vertical-align:middle}
+.role-badge.umpire-role{background:var(--yellow);color:#111}
+.role-badge.admin-role{background:var(--purple);color:#fff}
+
+/* ── Points Table ── */
+.standings-group{margin-bottom:1.5rem}
+.standings-group h3{font-size:1rem;color:var(--green);margin-bottom:.5rem;padding-bottom:.3rem;border-bottom:1px solid var(--card2)}
+.standings-tbl{width:100%;border-collapse:collapse;font-size:.8rem;margin-bottom:.3rem}
+.standings-tbl th{background:var(--card2);color:var(--dim);padding:.5rem .4rem;text-align:center;font-weight:700;font-size:.7rem;text-transform:uppercase}
+.standings-tbl th:first-child,.standings-tbl td:first-child{text-align:left;padding-left:.6rem}
+.standings-tbl td{background:var(--card);padding:.5rem .4rem;text-align:center;border-bottom:1px solid var(--card2)}
+.standings-tbl tr:first-child td{background:rgba(67,160,71,.1)}
+.standings-tbl tr:nth-child(2) td{background:rgba(255,255,255,.03)}
+.pos-badge{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;font-weight:800;font-size:.75rem;text-align:center;margin-right:.3rem}
+.pos-1{background:var(--green);color:#111}
+.pos-2{background:var(--blue);color:#111}
+.pos-3{background:var(--card2);color:var(--dim)}
+.pos-n{background:var(--card2);color:var(--dim)}
+
+/* ── Admin group cards ── */
+.grp-card{background:var(--card);border-radius:var(--r);padding:.8rem 1rem;margin-bottom:.6rem;border-left:4px solid var(--green)}
+.grp-card h3{font-size:.95rem;margin-bottom:.4rem}
+.grp-card .team-list{font-size:.85rem;color:var(--dim)}
+.grp-card .team-chip{display:inline-block;background:var(--card2);padding:.2rem .6rem;border-radius:999px;font-size:.8rem;margin:.2rem .2rem;color:var(--text)}
+.grp-card .del-team-btn{color:var(--red);cursor:pointer;margin-left:.3rem;font-weight:700}
+.grp-card .edit-team-btn{color:var(--blue);cursor:pointer;margin-left:.2rem;font-weight:700;font-size:.75rem}
+.admin-game-card{background:var(--card);border-radius:var(--r);padding:.7rem .8rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.admin-game-card .ag-info{flex:1;min-width:0}
+.admin-game-card .ag-teams{font-weight:600;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-game-card .ag-meta{font-size:.7rem;color:var(--dim);margin-top:.15rem}
+.admin-game-card .ag-score{font-size:1rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.admin-game-card .ag-btns{display:flex;gap:.3rem}
+.admin-game-card .ag-btns button{padding:.35rem .5rem;border:none;border-radius:8px;cursor:pointer;font-size:.75rem;font-weight:700}
+.ag-edit-btn{background:var(--blue);color:#fff}
+.ag-del-btn{background:var(--red);color:#fff}
+.grp-card .category-tag{display:inline-block;font-size:.65rem;padding:.15rem .4rem;border-radius:999px;background:var(--purple);color:#fff;margin-left:.4rem;vertical-align:middle}
+.grp-card .add-area{display:flex;gap:.4rem;margin-top:.5rem}
+.grp-card .add-area input{margin-bottom:0;flex:1;font-size:.85rem;padding:.5rem}
+.grp-card .add-area button{padding:.5rem .8rem;background:var(--green);color:#111;border:none;border-radius:var(--r);font-weight:700;cursor:pointer;font-size:.85rem;white-space:nowrap}
+.del-grp-btn{background:none;border:none;color:var(--red);cursor:pointer;font-size:.85rem;margin-top:.3rem;padding:.3rem .6rem}
+
+.add-grp-area{display:flex;gap:.4rem;margin-bottom:1rem}
+.add-grp-area input{margin-bottom:0;flex:1}
+.add-grp-area button{padding:.7rem 1rem;background:var(--green);color:#111;border:none;border-radius:var(--r);font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* Upload box */
+.upload-box{background:var(--card);border:2px dashed var(--card2);border-radius:var(--r);padding:1.2rem;text-align:center;margin-bottom:1rem;transition:border-color .2s}
+.upload-box.drag-over{border-color:var(--green)}
+.upload-box p{font-size:.85rem;color:var(--dim);margin-bottom:.5rem}
+.upload-box .file-input-label{display:inline-block;padding:.6rem 1.2rem;background:var(--blue);color:#fff;border-radius:var(--r);font-weight:700;cursor:pointer;font-size:.9rem}
+.upload-box .file-input-label:hover{opacity:.85}
+.upload-box input[type=file]{display:none}
+.upload-box .upload-status{margin-top:.5rem;font-size:.85rem}
+.upload-box .format-hint{font-size:.75rem;color:var(--dim);margin-top:.6rem;text-align:left;line-height:1.6}
+
+.fab-admin{position:fixed;top:.6rem;right:.6rem;width:42px;height:42px;border-radius:50%;background:linear-gradient(180deg,#ef5350,#c62828);color:#fff;border:1px solid #8e1a1a;font-size:1.1rem;cursor:pointer;box-shadow:0 3px 12px rgba(198,40,40,.35);z-index:900;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.fab-admin:hover{transform:scale(1.1)}
+.qualify-row td{background:rgba(67,160,71,.15)!important}
+.qualify-badge{font-size:.6rem;color:var(--green);font-weight:700;margin-left:.3rem}
+.elim-row td{opacity:.6}
+.fixture-card{background:var(--card);border-radius:var(--r);padding:.7rem .8rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:transform .1s,opacity .2s;border-left:3px solid var(--green)}
+.fixture-card:hover{transform:translateY(-1px)}
+.fixture-card.done{opacity:.4;cursor:default;border-left-color:var(--dim);pointer-events:none}
+.fixture-card .fx-teams{font-weight:600;font-size:.85rem}
+.fixture-card .fx-vs{color:var(--dim);font-size:.75rem}
+.fixture-card .fx-status{font-size:.7rem;font-weight:700;padding:.2rem .5rem;border-radius:999px}
+.fx-pending{background:var(--green);color:#111}
+.fx-done{background:var(--card2);color:var(--dim)}
+.fixtures-header{font-size:.85rem;color:var(--dim);margin-bottom:.5rem}
+.toss-flip-btn{padding:.7rem 1.8rem;background:linear-gradient(180deg,#e8c547,#d4a843,#b8922e);color:#1a1a1a;border:1px solid #a07828;border-radius:var(--r);font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 3px 8px rgba(180,140,40,.25),inset 0 1px 0 rgba(255,255,255,.3);text-shadow:0 1px 0 rgba(255,255,255,.15)}
+.toss-team-btn{flex:1;padding:.7rem;border:none;border-radius:var(--r);font-weight:700;font-size:.85rem;cursor:pointer}
+.t1-toss{background:linear-gradient(180deg,#66bb6a,#388e3c);color:#fff;border:1px solid #2e7d32;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.t2-toss{background:linear-gradient(180deg,#ef5350,#c62828);color:#fff;border:1px solid #8e1a1a;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+/* Re-service: 4 players, 3 each */
+.rs-panel{background:var(--card);border-radius:var(--r);padding:.6rem;margin-bottom:.6rem;border:1px solid rgba(212,168,67,.12)}
+.rs-panel-title{text-align:center;font-size:.7rem;font-weight:700;color:var(--dim);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:1px}
+.rs-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.rs-player{display:flex;align-items:center;gap:.3rem;background:var(--card2);border-radius:10px;padding:.3rem .4rem;transition:opacity .2s}
+.rs-player.rs-inactive{opacity:.35}
+.rs-player .rs-pname{flex:1;font-size:.65rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rs-player .rs-dots{display:flex;gap:3px;align-items:center}
+.rs-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--yellow);background:transparent;transition:background .15s}
+.rs-dot.used{background:var(--yellow)}
+.rs-player button{width:22px;height:22px;border-radius:50%;border:none;font-size:.75rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rs-plus{background:var(--yellow);color:#111}
+.rs-minus{background:var(--bg);color:var(--text)}
+.umpire-info{text-align:center;font-size:.75rem;color:var(--dim);margin-bottom:.5rem}
+.umpire-info span{color:var(--yellow);font-weight:600}
+@media(max-width:400px){
+  .pts{font-size:3.2rem}
+  .rally-btn{font-size:.9rem;padding:.8rem .3rem}
+  .standings-tbl{font-size:.7rem}
+  .rs-player .rs-pname{font-size:.6rem;max-width:60px}
+  .score-call .call{font-size:1.8rem}
+}
+
+/* ── Bouncing Pickleball ── */
+.pb-ball{position:fixed;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#f5f280,#e0d440 40%,#c8b400 65%,#8a7a00);border:2px solid #bba800;box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 -3px 6px rgba(0,0,0,.2),inset 0 3px 6px rgba(255,255,200,.35);cursor:pointer;z-index:999;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.pb-ball .pb-holes{position:absolute;inset:0}
+.pb-ball .pb-holes span{position:absolute;width:6px;height:6px;border-radius:50%;background:rgba(100,80,0,.35);box-shadow:inset 0 1px 1px rgba(0,0,0,.25)}
+.pb-ball .pb-holes span:nth-child(1){top:8px;left:12px}
+.pb-ball .pb-holes span:nth-child(2){top:7px;left:24px}
+.pb-ball .pb-holes span:nth-child(3){top:7px;left:36px}
+.pb-ball .pb-holes span:nth-child(4){top:17px;left:6px}
+.pb-ball .pb-holes span:nth-child(5){top:16px;left:18px}
+.pb-ball .pb-holes span:nth-child(6){top:16px;left:30px}
+.pb-ball .pb-holes span:nth-child(7){top:17px;left:40px}
+.pb-ball .pb-holes span:nth-child(8){top:26px;left:10px}
+.pb-ball .pb-holes span:nth-child(9){top:25px;left:22px}
+.pb-ball .pb-holes span:nth-child(10){top:25px;left:34px}
+.pb-ball .pb-holes span:nth-child(11){top:34px;left:16px}
+.pb-ball .pb-holes span:nth-child(12){top:34px;left:28px}
+.pb-ball::after{content:'';position:absolute;top:4px;left:8px;width:14px;height:7px;background:rgba(255,255,255,.3);border-radius:50%;transform:rotate(-25deg);z-index:1}
+.start-btn.btn-hit{animation:btnHit .25s ease-out}
+.fab-admin.btn-hit{animation:btnHit .25s ease-out}
+@keyframes btnHit{0%{transform:scale(1)}50%{transform:scale(.88)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏓 Pickleball Scorecard <span class="role-badge" id="role-badge" style="display:none"></span></h1>
+</header>
+
+<!-- PAGE: HOME -->
+<div class="page active" id="pg-home">
+  <div style="height:30vh"></div>
+  <button class="start-btn standings" onclick="showPage('standings')" style="padding:.45rem .8rem;font-size:.85rem;width:70%;margin:0 auto .5rem;display:block">📊 Points Table</button>
+  <button class="start-btn watch" onclick="showPage('live-list')" style="padding:.45rem .8rem;font-size:.85rem;width:70%;margin:0 auto .5rem;display:block">👀 Live Scores</button>
+  <button class="home-more-toggle" onclick="toggleHomeMore()">▼ More</button>
+  <div class="home-more-content" id="home-more-content">
+    <button class="start-btn hist" onclick="showPage('history');loadHistory()" style="padding:.45rem .8rem;font-size:.85rem;width:100%;margin:0 auto .5rem;display:block">📋 Past Games</button>
+    <button class="start-btn standings" onclick="showPage('pos-calc');initCalc()" style="padding:.45rem .8rem;font-size:.85rem;width:100%;margin:0 auto .5rem;display:block">🧮 Position Calculator</button>
+  </div>
+  <div style="flex:1"></div>
+  <button class="start-btn umpire" id="umpire-paddle" onclick="showPage('umpire-login')" style="position:fixed;bottom:100px;left:50%;transform:translateX(-50%);width:200px;z-index:998;touch-action:none">🔒 Umpire Login</button>
+</div>
+
+<div id="pb-score-display" style="display:none;position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:998;background:rgba(11,25,41,.85);border:1px solid var(--yellow);border-radius:20px;padding:.25rem .8rem;font-size:.75rem;font-weight:700;color:var(--yellow);pointer-events:none">🏐 Balls: <span id="pb-ball-count">1</span></div>
+
+<!-- Fixed small Super Admin button -->
+<button class="fab-admin" id="fab-admin-btn" onclick="showPage('admin-login')" title="Super Admin">👑</button>
+
+<!-- PAGE: UMPIRE LOGIN -->
+<div class="page" id="pg-umpire-login">
+  <button class="back-btn" onclick="showPage('home')">← Back</button>
+  <h2>🔒 Umpire Login</h2>
+  <div class="pw-box">
+    <p style="color:var(--dim);margin-bottom:1rem">Enter the umpire password to access scoring controls.</p>
+    <label>Your Name</label>
+    <input type="text" id="umpire-name-input" placeholder="Enter your name" maxlength="40" style="letter-spacing:normal"/>
+    <label>Password</label>
+    <input type="password" id="pw-input" placeholder="Enter password" maxlength="30"/>
+    <br>
+    <button class="start-btn new" onclick="umpireLogin()">Login →</button>
+    <div class="error" id="pw-error">❌ Wrong password. Try again.</div>
+  </div>
+</div>
+
+<!-- PAGE: ADMIN LOGIN -->
+<div class="page" id="pg-admin-login">
+  <button class="back-btn" onclick="showPage('home')">← Back</button>
+  <h2>👑 Super Admin Login</h2>
+  <div class="pw-box">
+    <p style="color:var(--dim);margin-bottom:1rem">Enter the admin password to manage groups and teams.</p>
+    <label>Your Name</label>
+    <input type="text" id="admin-name-input" placeholder="Enter your name" maxlength="40" style="letter-spacing:normal"/>
+    <label>Password</label>
+    <input type="password" id="admin-pw-input" placeholder="Enter admin password" maxlength="30"/>
+    <br>
+    <button class="start-btn admin" onclick="adminLogin()">Login →</button>
+    <div class="error" id="admin-pw-error">❌ Wrong password. Try again.</div>
+  </div>
+</div>
+
+<!-- PAGE: ADMIN DASHBOARD -->
+<div class="page" id="pg-admin-dash">
+  <button class="back-btn" onclick="adminLogout()">← Logout</button>
+  <h2>👑 Admin Dashboard</h2>
+  <p style="color:var(--dim);margin-bottom:1rem;font-size:.85rem">Create groups and add teams. Umpires will pick teams from these groups when starting a match.</p>
+
+  <div class="section-label">📥 Import from Excel</div>
+  <div class="upload-box" id="upload-box">
+    <p>Upload an Excel file (.xls / .xlsx) to import groups &amp; teams</p>
+    <label class="file-input-label">
+      📂 Choose File
+      <input type="file" id="xls-upload" accept=".xls,.xlsx" onchange="handleExcelUpload(event)"/>
+    </label>
+    <div class="upload-status" id="upload-status"></div>
+    <div class="format-hint">
+      <strong>Supported formats:</strong><br>
+      <b>Format 1 — Multiple sheets:</b> Each sheet name = group name. Team names in column A (one per row).<br>
+      <b>Format 2 — Single sheet:</b> Column A = Group name, Column B = Team name. First row can be a header.
+    </div>
+  </div>
+
+  <div class="section-label">🏆 Tournament Data</div>
+  <button class="start-btn new" onclick="seedTournamentData()" style="font-size:.9rem;padding:.8rem">🌱 Seed All Tournament Teams &amp; Groups</button>
+  <div id="seed-status" style="margin-bottom:1rem;font-size:.85rem"></div>
+
+  <div class="section-label">🎮 Manage All Games</div>
+  <div id="admin-games-list">
+    <div class="loading"><div class="spin"></div><br>Loading...</div>
+  </div>
+
+  <div class="section-label">Create New Group</div>
+  <div class="add-grp-area">
+    <input id="new-grp-name" placeholder="e.g. Group A" maxlength="40"/>
+    <button onclick="addGroup()">+ Add Group</button>
+  </div>
+
+  <div class="section-label">Existing Groups</div>
+  <div id="admin-groups-list">
+    <div class="loading"><div class="spin"></div><br>Loading...</div>
+  </div>
+</div>
+
+<!-- MODAL: Edit Game Score -->
+<div id="edit-game-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:999;align-items:center;justify-content:center">
+  <div style="background:var(--card);border-radius:var(--r);padding:1.5rem;max-width:400px;width:90%;margin:auto;margin-top:20vh">
+    <h3 style="margin-bottom:1rem;font-size:1rem">✏️ Edit Game Score</h3>
+    <input type="hidden" id="edit-game-code"/>
+    <input type="hidden" id="edit-game-gk"/>
+    <div style="display:flex;gap:.5rem;align-items:center;margin-bottom:.8rem">
+      <div style="flex:1;text-align:center">
+        <div id="edit-t1-name" style="font-size:.85rem;font-weight:700;color:var(--green);margin-bottom:.3rem"></div>
+        <input type="number" id="edit-p1" min="0" max="99" style="text-align:center;font-size:1.3rem;font-weight:800;padding:.5rem"/>
+      </div>
+      <span style="font-size:1.2rem;font-weight:800">–</span>
+      <div style="flex:1;text-align:center">
+        <div id="edit-t2-name" style="font-size:.85rem;font-weight:700;color:var(--blue);margin-bottom:.3rem"></div>
+        <input type="number" id="edit-p2" min="0" max="99" style="text-align:center;font-size:1.3rem;font-weight:800;padding:.5rem"/>
+      </div>
+    </div>
+    <div style="margin-bottom:.8rem;text-align:center">
+      <label style="font-size:.8rem">Status</label>
+      <select id="edit-status" style="font-size:.9rem">
+        <option value="live">Live</option>
+        <option value="finished">Finished</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:.5rem">
+      <button class="start-btn new" onclick="saveEditedGame()" style="font-size:.9rem;padding:.7rem;margin:0">💾 Save</button>
+      <button class="start-btn hist" onclick="closeEditModal()" style="font-size:.9rem;padding:.7rem;margin:0">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: UMPIRE DASHBOARD -->
+<div class="page" id="pg-umpire-dash">
+  <button class="back-btn" onclick="umpireLogout()">← Logout</button>
+  <h2>🏓 Umpire Dashboard</h2>
+  <button class="start-btn new" onclick="showPage('setup')">▶ Start New Game</button>
+  <div>
+    <div class="section-label">Live Games (tap to score)</div>
+    <div id="umpire-game-list"></div>
+  </div>
+</div>
+
+<!-- PAGE: SETUP -->
+<div class="page" id="pg-setup">
+  <button class="back-btn" onclick="showPage('umpire-dash')">← Back</button>
+  <h2>Game Setup — Doubles</h2>
+
+  <div class="section-label">Select Group</div>
+  <label>Group</label>
+  <select id="f-group" onchange="onGroupSelect()">
+    <option value="">-- Select Group --</option>
+  </select>
+
+  <div id="fixtures-area" style="display:none">
+    <div class="section-label">📅 Group Fixtures <span id="fixtures-count" style="font-weight:400;font-size:.8rem;color:var(--dim)"></span></div>
+    <p class="fixtures-header">Tap a match to start scoring. Completed matches are greyed out.</p>
+    <div id="fixtures-list"></div>
+  </div>
+
+  <div class="section-label">Or pick teams manually</div>
+  <label>Team 1</label>
+  <select id="f-t1-sel"><option value="">-- Pick group first --</option></select>
+  <label>Team 2</label>
+  <select id="f-t2-sel"><option value="">-- Pick group first --</option></select>
+
+  <div class="section-label">Or type custom names (no group)</div>
+  <label>Team 1 Name</label>
+  <input id="f-t1" placeholder="e.g. Team Alpha" maxlength="40"/>
+  <label>Team 2 Name</label>
+  <input id="f-t2" placeholder="e.g. Team Beta" maxlength="40"/>
+
+  <div class="section-label">Settings</div>
+  <label>Play to</label>
+  <select id="f-win"><option value="11" selected>11</option><option value="15">15</option><option value="21">21</option></select>
+
+  <button class="start-btn new" onclick="startGame()">Start Scoring →</button>
+</div>
+
+<!-- PAGE: SCOREBOARD -->
+<div class="page" id="pg-score">
+
+  <!-- TOSS SCREEN — shown only before toss -->
+  <div id="toss-screen" style="display:none">
+    <div class="sb-header">
+      <span class="tag live">NEW MATCH</span>
+      <span class="tag" id="ts-target">To 11</span>
+      <span class="tag" id="ts-group-tag" style="display:none;background:var(--purple);color:#fff"></span>
+    </div>
+    <div class="umpire-info" id="ts-umpire-info" style="display:none">🧑‍⚖️ Umpire: <span id="ts-umpire-name"></span></div>
+    <div class="score-zone" style="margin-top:.8rem">
+      <div class="team-box t1" style="border-color:var(--green);opacity:.85">
+        <div class="tname" id="ts-t1">Team 1</div>
+        <div class="pts" style="font-size:1.5rem;color:var(--green)">VS</div>
+      </div>
+      <div class="team-box t2" style="border-color:var(--blue);opacity:.85">
+        <div class="tname" id="ts-t2">Team 2</div>
+        <div class="pts" style="font-size:1.5rem;color:var(--blue)">VS</div>
+      </div>
+    </div>
+    <div style="background:var(--card);border-radius:var(--r);padding:1.2rem;text-align:center;border:2px solid var(--yellow);margin-top:.5rem">
+      <div style="font-size:1.1rem;font-weight:800;color:var(--yellow);margin-bottom:1rem">🪙 Toss — Who serves first?</div>
+      <button class="toss-flip-btn" onclick="randomToss()">🪙 Flip Coin</button>
+      <div id="toss-result" style="margin:.8rem 0;font-size:.95rem;font-weight:700;min-height:1.5rem"></div>
+      <div style="font-size:.75rem;color:var(--dim);margin-bottom:.6rem">Or pick directly:</div>
+      <div style="display:flex;gap:.5rem">
+        <button class="toss-team-btn t1-toss" onclick="decideToss(1)" style="padding:.8rem"><span id="toss-t1-name">Team 1</span></button>
+        <button class="toss-team-btn t2-toss" onclick="decideToss(2)" style="padding:.8rem"><span id="toss-t2-name">Team 2</span></button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:.8rem">
+      <button class="back-btn" onclick="backFromScore()">← Cancel</button>
+    </div>
+  </div>
+
+  <!-- MAIN SCOREBOARD — shown after toss / for spectators -->
+  <div id="main-scoreboard" style="display:none">
+    <div class="sb-header">
+      <span class="tag">Doubles</span>
+      <span class="tag" id="s-target">To 11</span>
+      <span class="tag live" id="s-status">LIVE</span>
+      <span class="tag" id="s-group-tag" style="display:none;background:var(--purple);color:#fff"></span>
+    </div>
+
+    <div class="umpire-info" id="s-umpire-info" style="display:none">🧑‍⚖️ Umpire: <span id="s-umpire-name"></span></div>
+
+    <div class="score-call">
+      <div class="call" id="s-call">0 – 0 – 2</div>
+      <div class="call-label">Serving team – Receiving team – Server #</div>
+    </div>
+
+    <div class="serving-info">
+      🏓 Serving: <span class="serve-team" id="s-serve-team">Team 1</span>
+      &nbsp;·&nbsp; Server <span class="serve-num" id="s-serve-num">#2</span>
+    </div>
+
+    <div class="score-zone">
+      <div class="team-box t1 serving" id="box-t1">
+        <div class="serve-badge">SERVING</div>
+        <div class="tname" id="s-t1">Team 1</div>
+        <div class="pts" id="s-p1">0</div>
+      </div>
+      <div class="team-box t2" id="box-t2">
+        <div class="serve-badge">SERVING</div>
+        <div class="tname" id="s-t2">Team 2</div>
+        <div class="pts" id="s-p2">0</div>
+      </div>
+    </div>
+
+    <!-- Win margin / needs to win indicator -->
+    <div class="margin-box hide" id="margin-box">
+      <div class="margin-label" id="margin-label"></div>
+      <div class="margin-val" id="margin-val"></div>
+    </div>
+
+    <div class="rally-btns" id="rally-btns" style="display:none">
+      <button class="rally-btn btn-point" onclick="rallyPoint()">✅ POINT<br><small>(serving team scores)</small></button>
+      <button class="rally-btn btn-sideout" onclick="rallySideOut()">🔄 SIDE OUT<br><small>(rally lost by server)</small></button>
+    </div>
+
+    <div class="winner hide" id="s-winner"></div>
+
+    <!-- More toggle -->
+    <button class="more-toggle" id="more-toggle-btn" onclick="toggleMoreDrawer()">▼ More Options</button>
+    <div class="more-drawer" id="more-drawer">
+      <div class="actions" id="sb-actions" style="display:none;margin-bottom:.5rem">
+        <button class="btn-undo" onclick="undo()">↩ Undo</button>
+        <button class="btn-end" onclick="endGame()">🏁 End Match</button>
+      </div>
+
+      <div id="reservice-area" style="display:none">
+        <div class="rs-panel">
+          <div class="rs-panel-title">🔄 Re-serve Tracker (3 per player)</div>
+          <div class="rs-grid" id="rs-grid"></div>
+        </div>
+      </div>
+
+      <div class="share-box" id="share-box" style="display:none">
+        <p>📡 Game Code for spectators:</p>
+        <input type="text" id="share-code" readonly/>
+        <br>
+        <button class="copy-btn" onclick="copyCode()">Copy Game Code</button>
+      </div>
+
+      <div style="text-align:center">
+        <button class="back-btn" onclick="backFromScore()">← Back</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PAGE: LIVE GAMES LIST -->
+<div class="page" id="pg-live-list">
+  <button class="back-btn" onclick="stopListening();showPage('home')">← Back</button>
+  <h2>📡 Live Games</h2>
+  <p style="color:var(--dim);margin-bottom:1rem;font-size:.85rem">Tap any game to watch live, or enter a game code:</p>
+  <div style="display:flex;gap:.5rem;margin-bottom:1rem">
+    <input id="watch-code" placeholder="Game Code (e.g. KR4N7P)" maxlength="10" style="text-transform:uppercase;margin-bottom:0;flex:1"/>
+    <button class="start-btn watch" style="width:auto;padding:.7rem 1rem;margin:0" onclick="watchByCode()">Go</button>
+  </div>
+  <div id="live-games-area">
+    <div class="loading"><div class="spin"></div><br>Loading live games...</div>
+  </div>
+</div>
+
+<!-- PAGE: POSITION CALCULATOR -->
+<div class="page" id="pg-pos-calc">
+  <button class="back-btn" onclick="showPage('home')">← Back</button>
+  <h2>🧮 Position Calculator</h2>
+  <p style="color:var(--dim);margin-bottom:1rem;font-size:.85rem">Find out what score your team needs to finish at the desired position in the group.</p>
+
+  <div class="calc-card">
+    <h3>1. Select Group</h3>
+    <select id="calc-group" onchange="onCalcGroupSelect()">
+      <option value="">-- Select Group --</option>
+    </select>
+  </div>
+
+  <div class="calc-card" id="calc-step2" style="display:none">
+    <h3>2. Your Team</h3>
+    <select id="calc-team" onchange="onCalcTeamSelect()">
+      <option value="">-- Select Team --</option>
+    </select>
+  </div>
+
+  <div class="calc-card" id="calc-step3" style="display:none">
+    <h3>3. Match Against</h3>
+    <select id="calc-opponent" onchange="onCalcOpponentSelect()">
+      <option value="">-- Select Opponent --</option>
+    </select>
+  </div>
+
+  <div class="calc-card" id="calc-step4" style="display:none">
+    <h3>4. Target Position</h3>
+    <select id="calc-target-pos">
+      <option value="1">1st (Top of Group)</option>
+      <option value="2" selected>2nd (Qualify)</option>
+    </select>
+    <div style="margin-top:.5rem">
+      <label>Game plays to</label>
+      <select id="calc-win-score">
+        <option value="11" selected>11</option>
+        <option value="15">15</option>
+        <option value="21">21</option>
+      </select>
+    </div>
+    <button class="start-btn new" onclick="runCalc()" style="margin-top:.5rem">Calculate →</button>
+  </div>
+
+  <div id="calc-current" class="current-standing" style="display:none"></div>
+  <div id="calc-result-area"></div>
+</div>
+
+<!-- PAGE: STANDINGS -->
+<div class="page" id="pg-standings">
+  <button class="back-btn" onclick="showPage('home')">← Back</button>
+  <h2>📊 Points Table</h2>
+  <p style="color:var(--dim);margin-bottom:1rem;font-size:.85rem">Live standings · Updated after every match</p>
+  <div id="standings-area">
+    <div class="loading"><div class="spin"></div><br>Loading standings...</div>
+  </div>
+</div>
+
+<!-- PAGE: HISTORY -->
+<div class="page" id="pg-history">
+  <button class="back-btn" onclick="showPage('home')">← Back</button>
+  <h2>Past Games</h2>
+  <div id="hist-list"></div>
+  <button class="export-btn" onclick="exportToExcel()">📥 Download as Excel (.xls)</button>
+  <button class="clear-btn" id="clear-hist-btn" onclick="clearHistory()" style="display:none">🗑 Clear All History</button>
+</div>
+
+<!-- SheetJS for Excel parsing -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   FIREBASE CONFIG
+   ═══════════════════════════════════════════════════ */
+const firebaseConfig = {
+  apiKey:            "AIzaSyCbR8ietydlHPb_DT8HbryOSSLw2M5CRHg",
+  authDomain:        "ifx-pickleball-ba328.firebaseapp.com",
+  databaseURL:       "https://ifx-pickleball-ba328-default-rtdb.firebaseio.com",
+  projectId:         "ifx-pickleball-ba328",
+  storageBucket:     "ifx-pickleball-ba328.firebasestorage.app",
+  messagingSenderId: "1029021712027",
+  appId:             "1:1029021712027:web:efc21cdb36e4a74ff8103e"
+};
+
+/* ═══════════════════════════════════════════════════
+   PASSWORDS
+   ═══════════════════════════════════════════════════ */
+const UMPIRE_PASSWORD = "pickle123";
+const ADMIN_PASSWORD  = "jayshreeram";
+/* ═══════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════
+   SOUND EFFECTS (Web Audio API — no files needed)
+   ═══════════════════════════════════════════════════ */
+var sfxCtx = null;
+function sfxInit(){
+  if(!sfxCtx){
+    try{ sfxCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+  }
+  if(sfxCtx && sfxCtx.state === 'suspended') sfxCtx.resume();
+}
+// ensure AudioContext is initialized on first user interaction
+document.addEventListener('pointerdown', sfxInit, { once: true });
+
+function sfxBounce(){
+  if(!sfxCtx) return;
+  var o = sfxCtx.createOscillator();
+  var g = sfxCtx.createGain();
+  o.connect(g); g.connect(sfxCtx.destination);
+  o.type = 'sine';
+  o.frequency.setValueAtTime(800, sfxCtx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(400, sfxCtx.currentTime + 0.08);
+  g.gain.setValueAtTime(0.18, sfxCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, sfxCtx.currentTime + 0.1);
+  o.start(sfxCtx.currentTime);
+  o.stop(sfxCtx.currentTime + 0.1);
+}
+
+function sfxPoint(){
+  if(!sfxCtx) return;
+  var t = sfxCtx.currentTime;
+  [523, 659, 784].forEach(function(f, i){
+    var o = sfxCtx.createOscillator();
+    var g = sfxCtx.createGain();
+    o.connect(g); g.connect(sfxCtx.destination);
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(f, t + i * 0.08);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.22, t + i * 0.08);
+    g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.15);
+    o.start(t + i * 0.08);
+    o.stop(t + i * 0.08 + 0.15);
+  });
+}
+
+function sfxSideOut(){
+  if(!sfxCtx) return;
+  var o = sfxCtx.createOscillator();
+  var g = sfxCtx.createGain();
+  o.connect(g); g.connect(sfxCtx.destination);
+  o.type = 'square';
+  o.frequency.setValueAtTime(440, sfxCtx.currentTime);
+  o.frequency.linearRampToValueAtTime(330, sfxCtx.currentTime + 0.15);
+  g.gain.setValueAtTime(0.12, sfxCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, sfxCtx.currentTime + 0.2);
+  o.start(sfxCtx.currentTime);
+  o.stop(sfxCtx.currentTime + 0.2);
+}
+
+function sfxWin(){
+  if(!sfxCtx) return;
+  var t = sfxCtx.currentTime;
+  var melody = [523, 587, 659, 784, 1047, 784, 1047];
+  melody.forEach(function(f, i){
+    var o = sfxCtx.createOscillator();
+    var g = sfxCtx.createGain();
+    o.connect(g); g.connect(sfxCtx.destination);
+    o.type = 'sine';
+    var start = t + i * 0.12;
+    o.frequency.setValueAtTime(f, start);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.2, start);
+    g.gain.setValueAtTime(0.2, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + 0.2);
+    o.start(start);
+    o.stop(start + 0.2);
+  });
+}
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* ── State ── */
+let G = null;
+let currentGameCode = null;
+let isUmpire = false;
+let isAdmin = false;
+let isScoring = false;
+let undoLog = [];
+let watchRef = null;
+let liveListRef = null;
+let standingsRef = null;
+let firstServer = 1;
+let cachedGroups = {};
+let umpireName = '';
+
+/* ── Device ID ── */
+function getDeviceId(){
+  let id = localStorage.getItem('pb_device_id');
+  if(!id){
+    id = 'dev_' + Date.now() + '_' + Math.random().toString(36).substr(2,9);
+    localStorage.setItem('pb_device_id', id);
+  }
+  return id;
+}
+const DEVICE_ID = getDeviceId();
+
+/* ── Navigation ── */
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pg-'+name).classList.add('active');
+  if(name==='umpire-dash') loadUmpireGames();
+  if(name==='live-list') loadLiveGamesList();
+  if(name==='admin-dash'){ loadAdminGroups(); loadAdminGames(); }
+  if(name==='standings') loadStandings();
+  if(name==='setup') loadSetupGroups();
+  // start/stop bouncing balls on home page
+  if(name==='home'){ pbStartBalls(); } else { pbStopBalls(); }
+}
+
+/* ═══════════════════════════════════════════════════
+   BOUNCING PICKLEBALL MINI-GAME
+   ═══════════════════════════════════════════════════ */
+var pbBalls = [];
+var pbRAF = null;
+var pbRunning = false;
+var pbPaddleDragging = false;
+
+function pbMakeHolesHTML(){
+  var h = '<div class="pb-holes">';
+  for(var i = 0; i < 12; i++) h += '<span></span>';
+  h += '</div>';
+  return h;
+}
+
+function pbCreateBall(fromTop){
+  var el = document.createElement('div');
+  el.className = 'pb-ball';
+  el.innerHTML = pbMakeHolesHTML();
+  document.body.appendChild(el);
+  var sz = 48;
+  var speed = 2 + Math.random() * 1.5;
+  var angle = -Math.PI/2 + (Math.random() - 0.5) * 1.2; // mostly downward
+  var startX = 40 + Math.random() * (window.innerWidth - 80);
+  var startY = fromTop ? 60 : (60 + Math.random() * 100);
+  var ball = {
+    el: el,
+    x: startX,
+    y: startY,
+    vx: Math.cos(angle) * speed,
+    vy: Math.abs(Math.sin(angle)) * speed, // ensure going down initially
+    r: sz / 2
+  };
+  el.style.left = ball.x + 'px';
+  el.style.top = ball.y + 'px';
+  return ball;
+}
+
+function pbStartBalls(){
+  if(pbRunning) return;
+  pbRunning = true;
+  pbBalls.forEach(function(b){ if(b.el.parentNode) b.el.parentNode.removeChild(b.el); });
+  pbBalls = [];
+  var b = pbCreateBall(true);
+  if(b) pbBalls.push(b);
+  pbUpdateCount();
+  pbInitPaddle();
+  document.getElementById('pb-score-display').style.display = 'block';
+  pbRAF = requestAnimationFrame(pbLoop);
+}
+
+function pbStopBalls(){
+  pbRunning = false;
+  if(pbRAF){ cancelAnimationFrame(pbRAF); pbRAF = null; }
+  pbBalls.forEach(function(b){ if(b.el.parentNode) b.el.parentNode.removeChild(b.el); });
+  pbBalls = [];
+  document.getElementById('pb-score-display').style.display = 'none';
+}
+
+function pbUpdateCount(){
+  var c = document.getElementById('pb-ball-count');
+  if(c) c.textContent = pbBalls.length;
+}
+
+function pbInitPaddle(){
+  var paddle = document.getElementById('umpire-paddle');
+  if(!paddle || paddle._pbInit) return;
+  paddle._pbInit = true;
+  var startTouchX = 0, startPaddleX = 0;
+  paddle.addEventListener('pointerdown', function(e){
+    // only drag, don't navigate — navigation happens on quick tap via onclick
+    pbPaddleDragging = true;
+    startTouchX = e.clientX;
+    var r = paddle.getBoundingClientRect();
+    startPaddleX = r.left + r.width / 2;
+    paddle.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  paddle.addEventListener('pointermove', function(e){
+    if(!pbPaddleDragging) return;
+    var dx = e.clientX - startTouchX;
+    var newX = startPaddleX + dx;
+    var half = paddle.offsetWidth / 2;
+    newX = Math.max(half, Math.min(window.innerWidth - half, newX));
+    paddle.style.left = newX + 'px';
+    e.preventDefault();
+  });
+  paddle.addEventListener('pointerup', function(e){
+    pbPaddleDragging = false;
+  });
+  paddle.addEventListener('pointercancel', function(){
+    pbPaddleDragging = false;
+  });
+}
+
+function pbReset(){
+  // remove all balls and restart with 1
+  pbBalls.forEach(function(b){ if(b.el.parentNode) b.el.parentNode.removeChild(b.el); });
+  pbBalls = [];
+  setTimeout(function(){
+    if(!pbRunning) return;
+    var b = pbCreateBall(true);
+    if(b) pbBalls.push(b);
+    pbUpdateCount();
+  }, 600);
+}
+
+function pbSpawnBall(){
+  if(pbBalls.length >= 5){
+    pbReset();
+  } else {
+    var nb = pbCreateBall(true);
+    if(nb) pbBalls.push(nb);
+    pbUpdateCount();
+  }
+}
+
+function pbLoop(){
+  if(!pbRunning) return;
+  var home = document.getElementById('pg-home');
+  if(!home || !home.classList.contains('active')){
+    pbStopBalls(); return;
+  }
+  var vw = window.innerWidth;
+  var vh = window.innerHeight;
+  var gravity = 0.06;
+
+  // get paddle rect
+  var paddle = document.getElementById('umpire-paddle');
+  var paddleR = paddle ? paddle.getBoundingClientRect() : null;
+
+  // get admin button rect
+  var adminBtn = document.getElementById('fab-admin-btn');
+  var adminR = adminBtn ? adminBtn.getBoundingClientRect() : null;
+
+  // get other buttons (standings, watch, hist)
+  var otherBtns = home.querySelectorAll('.start-btn:not(.umpire)');
+  var btnRects = [];
+  otherBtns.forEach(function(b){ btnRects.push({ el: b, r: b.getBoundingClientRect() }); });
+
+  var ballFell = false;
+
+  for(var i = pbBalls.length - 1; i >= 0; i--){
+    var b = pbBalls[i];
+    // gravity
+    b.vy += gravity;
+    b.x += b.vx;
+    b.y += b.vy;
+
+    var d = b.r * 2;
+
+    // bounce off walls (left, right, top)
+    if(b.x <= 0){ b.x = 0; b.vx = Math.abs(b.vx); }
+    if(b.x >= vw - d){ b.x = vw - d; b.vx = -Math.abs(b.vx); }
+    if(b.y <= 0){ b.y = 0; b.vy = Math.abs(b.vy); }
+
+    // BOTTOM = ball lost
+    if(b.y >= vh - d){
+      ballFell = true;
+      if(b.el.parentNode) b.el.parentNode.removeChild(b.el);
+      pbBalls.splice(i, 1);
+      continue;
+    }
+
+    var ballCX = b.x + b.r;
+    var ballCY = b.y + b.r;
+
+    // Paddle collision (umpire button)
+    if(paddleR && ballCX + b.r > paddleR.left && ballCX - b.r < paddleR.right &&
+       ballCY + b.r > paddleR.top && ballCY - b.r < paddleR.bottom){
+      // bounce up
+      b.vy = -Math.abs(b.vy) - 0.5;
+      b.y = paddleR.top - d;
+      // add slight horizontal variation based on where it hit
+      var hitPos = (ballCX - paddleR.left) / paddleR.width; // 0..1
+      b.vx = (hitPos - 0.5) * 5;
+      sfxBounce();
+      paddle.classList.remove('btn-hit');
+      void paddle.offsetWidth;
+      paddle.classList.add('btn-hit');
+    }
+
+    // Admin button collision — spawn extra ball
+    if(adminR){
+      var aCX = adminR.left + adminR.width / 2;
+      var aCY = adminR.top + adminR.height / 2;
+      var aR = adminR.width / 2 + b.r;
+      var dxA = ballCX - aCX;
+      var dyA = ballCY - aCY;
+      if(dxA * dxA + dyA * dyA < aR * aR){
+        // bounce off
+        var dist = Math.sqrt(dxA * dxA + dyA * dyA) || 1;
+        b.vx = (dxA / dist) * 3;
+        b.vy = (dyA / dist) * 3;
+        b.x += b.vx;
+        b.y += b.vy;
+        sfxBounce();
+        adminBtn.classList.remove('btn-hit');
+        void adminBtn.offsetWidth;
+        adminBtn.classList.add('btn-hit');
+        // spawn extra ball
+        pbSpawnBall();
+      }
+    }
+
+    // Other button collisions (bounce normally)
+    for(var j = 0; j < btnRects.length; j++){
+      var br = btnRects[j].r;
+      if(ballCX > br.left - b.r && ballCX < br.right + b.r &&
+         ballCY > br.top - b.r && ballCY < br.bottom + b.r){
+        var overlapL = (br.left) - (ballCX - b.r);
+        var overlapR = (ballCX + b.r) - (br.right);
+        var overlapT = (br.top) - (ballCY - b.r);
+        var overlapB = (ballCY + b.r) - (br.bottom);
+        var minO = Infinity, side = '';
+        if(overlapL > 0 && overlapL < minO){ minO = overlapL; side = 'left'; }
+        if(overlapR > 0 && overlapR < minO){ minO = overlapR; side = 'right'; }
+        if(overlapT > 0 && overlapT < minO){ minO = overlapT; side = 'top'; }
+        if(overlapB > 0 && overlapB < minO){ minO = overlapB; side = 'bottom'; }
+        if(side === 'left' || side === 'right') b.vx = -b.vx;
+        if(side === 'top' || side === 'bottom') b.vy = -b.vy;
+        if(side === 'left') b.x -= minO;
+        if(side === 'right') b.x += minO;
+        if(side === 'top') b.y -= minO;
+        if(side === 'bottom') b.y += minO;
+        var btnEl = btnRects[j].el;
+        btnEl.classList.remove('btn-hit');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('btn-hit');
+        sfxBounce();
+        break;
+      }
+    }
+
+    b.el.style.left = b.x + 'px';
+    b.el.style.top = b.y + 'px';
+  }
+
+  // if any ball fell to bottom, reset everything
+  if(ballFell && pbBalls.length === 0){
+    sfxSideOut();
+    pbReset();
+  }
+  pbUpdateCount();
+
+  pbRAF = requestAnimationFrame(pbLoop);
+}
+
+// Start balls on initial load
+document.addEventListener('DOMContentLoaded', function(){ pbStartBalls(); });
+
+function updateRoleBadge(){
+  const badge = document.getElementById('role-badge');
+  if(isAdmin){
+    badge.textContent = 'ADMIN';
+    badge.className = 'role-badge admin-role';
+    badge.style.display = 'inline-block';
+  } else if(isUmpire){
+    badge.textContent = 'UMPIRE';
+    badge.className = 'role-badge umpire-role';
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   ADMIN LOGIN
+   ═══════════════════════════════════════════════════ */
+function adminLogin(){
+  const pw = document.getElementById('admin-pw-input').value;
+  if(pw === ADMIN_PASSWORD){
+    isAdmin = true;
+    isUmpire = true;
+    umpireName = document.getElementById('admin-name-input').value.trim() || 'Admin';
+    document.getElementById('admin-pw-error').style.display = 'none';
+    document.getElementById('admin-pw-input').value = '';
+    document.getElementById('admin-name-input').value = '';
+    updateRoleBadge();
+    showPage('admin-dash');
+  } else {
+    document.getElementById('admin-pw-error').style.display = 'block';
+  }
+}
+
+function adminLogout(){
+  isAdmin = false;
+  isUmpire = false;
+  isScoring = false;
+  updateRoleBadge();
+  showPage('home');
+}
+
+document.getElementById('admin-pw-input').addEventListener('keydown', function(e){
+  if(e.key==='Enter') adminLogin();
+});
+
+/* ═══════════════════════════════════════════════════
+   ADMIN: GROUP MANAGEMENT
+   ═══════════════════════════════════════════════════ */
+function addGroup(){
+  if(!isAdmin) return;
+  const name = document.getElementById('new-grp-name').value.trim();
+  if(!name){ alert('Enter a group name'); return; }
+  const key = name.replace(/[^a-zA-Z0-9 ]/g,'').replace(/\s+/g,'_');
+  db.ref('groups/' + key).once('value', snap => {
+    if(snap.exists()){
+      alert('Group "'+name+'" already exists.');
+      return;
+    }
+    db.ref('groups/' + key).set({ name: name, teams: {} });
+    document.getElementById('new-grp-name').value = '';
+    loadAdminGroups();
+  });
+}
+
+function addTeamToGroup(groupKey){
+  if(!isAdmin) return;
+  const input = document.getElementById('add-team-'+groupKey);
+  const teamName = input.value.trim();
+  if(!teamName){ alert('Enter a team name'); return; }
+  const teamKey = teamName.replace(/[^a-zA-Z0-9 ]/g,'').replace(/\s+/g,'_');
+  db.ref('groups/' + groupKey + '/teams/' + teamKey).set(teamName);
+  input.value = '';
+  loadAdminGroups();
+}
+
+function removeTeamFromGroup(groupKey, teamKey){
+  if(!isAdmin) return;
+  if(!confirm('Remove this team?')) return;
+  db.ref('groups/' + groupKey + '/teams/' + teamKey).remove();
+  loadAdminGroups();
+}
+
+function deleteGroup(groupKey){
+  if(!isAdmin) return;
+  if(!confirm('Delete this entire group and all its teams?')) return;
+  db.ref('groups/' + groupKey).remove();
+  db.ref('standings/' + groupKey).remove();
+  loadAdminGroups();
+}
+
+function loadAdminGroups(){
+  const el = document.getElementById('admin-groups-list');
+  el.innerHTML = '<div class="loading"><div class="spin"></div><br>Loading...</div>';
+  db.ref('groups').once('value', snap => {
+    const groups = snap.val();
+    if(!groups){
+      el.innerHTML = '<p class="empty">No groups created yet.</p>';
+      return;
+    }
+    let html = '';
+    Object.entries(groups).forEach(([key, g]) => {
+      const catTag = g.category ? '<span class="category-tag">'+esc(g.category)+'</span>' : '';
+      html += '<div class="grp-card"><h3>'+esc(g.name)+catTag+'</h3><div class="team-list">';
+      if(g.teams){
+        Object.entries(g.teams).forEach(([tk, tn]) => {
+          html += '<span class="team-chip">'+esc(tn)+'<span class="edit-team-btn" onclick="editTeamName(\''+key+'\',\''+tk+'\',\''+esc(tn).replace(/'/g,"\\'")+'\')">✎</span><span class="del-team-btn" onclick="removeTeamFromGroup(\''+key+'\',\''+tk+'\')"> ✕</span></span>';
+        });
+      } else {
+        html += '<span style="color:var(--dim);font-size:.8rem">No teams yet</span>';
+      }
+      html += '</div><div class="add-area"><input id="add-team-'+key+'" placeholder="New team name" maxlength="60"/><button onclick="addTeamToGroup(\''+key+'\')">+ Add</button></div>';
+      html += '<button class="del-grp-btn" onclick="deleteGroup(\''+key+'\')">🗑 Delete Group</button></div>';
+    });
+    el.innerHTML = html;
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   ADMIN: IMPORT FROM EXCEL
+   ═══════════════════════════════════════════════════ */
+function handleExcelUpload(e){
+  if(!isAdmin) return;
+  const file = e.target.files[0];
+  if(!file) return;
+  const status = document.getElementById('upload-status');
+  status.innerHTML = '<span style="color:var(--yellow)">⏳ Reading file...</span>';
+
+  const reader = new FileReader();
+  reader.onload = function(evt){
+    try {
+      const data = new Uint8Array(evt.target.result);
+      const workbook = XLSX.read(data, {type:'array'});
+      const sheetNames = workbook.SheetNames;
+
+      if(!sheetNames || sheetNames.length === 0){
+        status.innerHTML = '<span style="color:var(--red)">❌ No sheets found in the file.</span>';
+        return;
+      }
+
+      // Detect format: if only 1 sheet and has 2+ columns, use Format 2 (Group, Team columns)
+      // Otherwise use Format 1 (each sheet = group)
+      const firstSheet = workbook.Sheets[sheetNames[0]];
+      const firstData = XLSX.utils.sheet_to_json(firstSheet, {header:1});
+
+      let parsed = {}; // { groupName: [team1, team2, ...] }
+
+      const isFormat2 = sheetNames.length === 1 && firstData.length > 0 && firstData[0].length >= 2;
+
+      if(isFormat2){
+        // Format 2: single sheet, Col A = Group, Col B = Team
+        firstData.forEach((row, idx) => {
+          if(!row[0] || !row[1]) return;
+          const grp = String(row[0]).trim();
+          const team = String(row[1]).trim();
+          if(!grp || !team) return;
+          // Skip header row if it looks like a header
+          if(idx === 0 && (grp.toLowerCase() === 'group' || grp.toLowerCase() === 'group name')) return;
+          if(!parsed[grp]) parsed[grp] = [];
+          if(!parsed[grp].includes(team)) parsed[grp].push(team);
+        });
+      } else {
+        // Format 1: each sheet = group, Col A = team names
+        sheetNames.forEach(sheetName => {
+          const sheet = workbook.Sheets[sheetName];
+          const rows = XLSX.utils.sheet_to_json(sheet, {header:1});
+          const grp = sheetName.trim();
+          if(!parsed[grp]) parsed[grp] = [];
+          rows.forEach((row, idx) => {
+            const team = row[0] ? String(row[0]).trim() : '';
+            if(!team) return;
+            // Skip if header-like
+            if(idx === 0 && (team.toLowerCase() === 'team' || team.toLowerCase() === 'team name' || team.toLowerCase() === 'teams')) return;
+            if(!parsed[grp].includes(team)) parsed[grp].push(team);
+          });
+        });
+      }
+
+      const groupNames = Object.keys(parsed);
+      if(groupNames.length === 0){
+        status.innerHTML = '<span style="color:var(--red)">❌ No groups/teams found. Check file format.</span>';
+        return;
+      }
+
+      // Preview and confirm
+      let preview = 'Found ' + groupNames.length + ' group(s):\n';
+      let totalTeams = 0;
+      groupNames.forEach(g => {
+        preview += '\n' + g + ': ' + parsed[g].join(', ');
+        totalTeams += parsed[g].length;
+      });
+      preview += '\n\nTotal teams: ' + totalTeams;
+      preview += '\n\nImport these to Firebase? (Existing groups with same name will be merged.)';
+
+      if(!confirm(preview)){
+        status.innerHTML = '<span style="color:var(--dim)">Import cancelled.</span>';
+        e.target.value = '';
+        return;
+      }
+
+      // Write to Firebase
+      let done = 0;
+      groupNames.forEach(grpName => {
+        const key = grpName.replace(/[^a-zA-Z0-9 ]/g,'').replace(/\s+/g,'_');
+        // Set group name
+        db.ref('groups/' + key + '/name').set(grpName);
+        // Add each team
+        parsed[grpName].forEach(teamName => {
+          const tk = teamName.replace(/[^a-zA-Z0-9 ]/g,'').replace(/\s+/g,'_');
+          db.ref('groups/' + key + '/teams/' + tk).set(teamName);
+        });
+        done++;
+        if(done === groupNames.length){
+          status.innerHTML = '<span style="color:var(--green)">✅ Imported ' + groupNames.length + ' group(s) with ' + totalTeams + ' team(s)!</span>';
+          e.target.value = '';
+          loadAdminGroups();
+        }
+      });
+
+    } catch(err){
+      status.innerHTML = '<span style="color:var(--red)">❌ Error reading file: ' + esc(err.message) + '</span>';
+      e.target.value = '';
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// Drag & drop support
+(function(){
+  const box = document.getElementById('upload-box');
+  if(!box) return;
+  box.addEventListener('dragover', function(e){ e.preventDefault(); box.classList.add('drag-over'); });
+  box.addEventListener('dragleave', function(){ box.classList.remove('drag-over'); });
+  box.addEventListener('drop', function(e){
+    e.preventDefault();
+    box.classList.remove('drag-over');
+    if(!isAdmin) return;
+    const file = e.dataTransfer.files[0];
+    if(!file) return;
+    if(!file.name.match(/\.xlsx?$/i)){ alert('Please drop an Excel file (.xls or .xlsx)'); return; }
+    // Trigger the same handler
+    const input = document.getElementById('xls-upload');
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+    handleExcelUpload({target: input});
+  });
+})();
+
+/* ═══════════════════════════════════════════════════
+   ADMIN: SEED TOURNAMENT DATA
+   ═══════════════════════════════════════════════════ */
+function seedTournamentData(){
+  if(!isAdmin) return;
+  const TOURNAMENT = {
+    'Group_A': {
+      name: 'Group A', category: 'Mens Double',
+      teams: {
+        'MD_A1': 'Badgujar Pranavkumar & Kahar Chirag',
+        'MD_A2': 'Gusain Yogesh & Bhoot Prem',
+        'MD_A3': 'Patel Divyeshkumar Girishbhai & Gobburi Hari Babu',
+        'MD_A4': 'Nair Anishkumar & Shah Darshil',
+        'MD_A5': 'Aryan Gauravkumar & Patni Shailesh',
+        'MD_A6': 'Kansara Aarav Naimesh & Harshadkumar Patel Priyankkumar'
+      }
+    },
+    'Group_B': {
+      name: 'Group B', category: 'Mens Double',
+      teams: {
+        'MD_B1': 'Varmora Jigar & Patel Harshkumar Nitinbhai',
+        'MD_B2': 'Kalani Karteekkumar Shantilal & Prajapati Srujal',
+        'MD_B3': 'Sahoo Gideon Binod & Chudasama Shashank Ranjitsinh',
+        'MD_B4': 'Chhajer Abhishek & Dalia Prerak',
+        'MD_B5': 'Dhora Kaushalkumar & Patel Parth',
+        'MD_B6': 'Singh Ramanpreet & Modi Chirag'
+      }
+    },
+    'Group_C': {
+      name: 'Group C', category: 'Mens Double',
+      teams: {
+        'MD_C1': 'Sutaria Nevil & Gupta Subham',
+        'MD_C2': 'Mansuri Nadim & Pochina Praveen',
+        'MD_C3': 'Bhatt Shubham & Kotikalapudi Jayasurya',
+        'MD_C4': 'Sasi Ravi & Shah Meet',
+        'MD_C5': 'Patel Hardikkumar & Ghodasara Kevalkumar',
+        'MD_C6': 'Limbachiya Dhairya & Rathore Sandip'
+      }
+    },
+    'Group_D': {
+      name: 'Group D', category: 'Mens Double',
+      teams: {
+        'MD_D1': 'Gandhi Jugal Tapan & Patel Shilp',
+        'MD_D2': 'Dave Anilkumar & Sharma Prabhash',
+        'MD_D3': 'Ghanchi Tanjil & Sheth Gunjan',
+        'MD_D4': 'Billore Sudhanshu & Bhansali Saiyam Ashokkumar',
+        'MD_D5': 'Gajjar Joy & Patel Raj',
+        'MD_D6': 'Parmar Aryan & Parmar Rohitkumar'
+      }
+    },
+    'Group_E': {
+      name: 'Group E', category: 'Womens Double',
+      teams: {
+        'WD_E1': 'Verma Ritu & Gangal Vartika Prafullbhai',
+        'WD_E2': 'Soni Amisha & Dey Dhriti',
+        'WD_E3': 'Rasdhari Simranben & Tigunait Anchal Avdhesh',
+        'WD_E4': 'Goyal Sakshi & Thakur Shivani',
+        'WD_E5': 'Shah Siddhi & Moolchandani Neelam',
+        'WD_E6': 'Mishra Neha & Maradia Janki'
+      }
+    },
+    'Group_F': {
+      name: 'Group F', category: 'Mix Double',
+      teams: {
+        'MX_F1': 'Chhajer Abhishek & Rasdhari Simranben',
+        'MX_F2': 'Ramanpreet Singh & Thakur Shivani',
+        'MX_F3': 'Kotikalapudi Jayasurya & Tigunait Anchal Avdhesh',
+        'MX_F4': 'Varmora Jigar & Shah Siddhi',
+        'MX_F5': 'Mansuri Nadim & Mishra Neha',
+        'MX_F6': 'Gupta Subham & Moolchandani Neelam'
+      }
+    },
+    'Group_G': {
+      name: 'Group G', category: 'Mix Double',
+      teams: {
+        'MX_G1': 'Gandhi Jugal Tapan & Gangal Vartika Prafullbhai',
+        'MX_G2': 'Kahar Chirag & Soni Amisha',
+        'MX_G3': 'Bhatt Shubham & Verma Ritu',
+        'MX_G4': 'Sutaria Nevil & Maradia Janki',
+        'MX_G5': 'Sharma Prabhash & Dey Dhriti',
+        'MX_G6': 'Dalia Prerak & Goyal Sakshi'
+      }
+    }
+  };
+
+  const totalTeams = Object.values(TOURNAMENT).reduce((sum, g) => sum + Object.keys(g.teams).length, 0);
+  if(!confirm('Seed ' + Object.keys(TOURNAMENT).length + ' groups with ' + totalTeams + ' teams into Firebase?\n\nThis will overwrite any existing groups with the same keys.')) return;
+
+  const status = document.getElementById('seed-status');
+  status.innerHTML = '<span style="color:var(--yellow)">⏳ Seeding data...</span>';
+
+  const updates = {};
+  Object.entries(TOURNAMENT).forEach(([key, g]) => {
+    updates['groups/' + key + '/name'] = g.name;
+    updates['groups/' + key + '/category'] = g.category;
+    Object.entries(g.teams).forEach(([tk, tn]) => {
+      updates['groups/' + key + '/teams/' + tk] = tn;
+    });
+  });
+
+  db.ref().update(updates).then(() => {
+    status.innerHTML = '<span style="color:var(--green)">✅ Seeded ' + Object.keys(TOURNAMENT).length + ' groups with ' + totalTeams + ' teams!</span>';
+    loadAdminGroups();
+  }).catch(err => {
+    status.innerHTML = '<span style="color:var(--red)">❌ Error: ' + esc(err.message) + '</span>';
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   ADMIN: MANAGE FINISHED GAMES
+   ═══════════════════════════════════════════════════ */
+function loadAdminGames(){
+  if(!isAdmin) return;
+  const el = document.getElementById('admin-games-list');
+  el.innerHTML = '<div class="loading"><div class="spin"></div><br>Loading games...</div>';
+
+  db.ref('games').once('value', snap => {
+    const games = snap.val();
+    if(!games){
+      el.innerHTML = '<p class="empty">No games yet.</p>';
+      return;
+    }
+    let html = '';
+    const sorted = Object.values(games).sort((a,b) => new Date(b.date) - new Date(a.date));
+    sorted.forEach(g => {
+      const d = new Date(g.date);
+      const when = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      const isLiveGame = g.status === 'live';
+      const winner = !isLiveGame ? (g.p1 > g.p2 ? g.t1 : g.p2 > g.p1 ? g.t2 : 'Tied') : '';
+      const grpLabel = g.groupName ? ' · ' + esc(g.groupName) : '';
+      const statusBadge = isLiveGame
+        ? '<span style="background:var(--green);color:#111;padding:.1rem .4rem;border-radius:999px;font-size:.65rem;font-weight:700;margin-right:.3rem">LIVE</span>'
+        : '<span style="background:var(--dim);color:#fff;padding:.1rem .4rem;border-radius:999px;font-size:.65rem;font-weight:700;margin-right:.3rem">DONE</span>';
+      const winnerText = winner ? ' · Winner: ' + esc(winner) : '';
+      const scoreBtn = isLiveGame
+        ? '<button style="padding:.35rem .5rem;border:none;border-radius:8px;cursor:pointer;font-size:.75rem;font-weight:700;background:var(--green);color:#111" onclick="adminEnterGame(\'' + g.code + '\')">▶</button>'
+        : '';
+      html += '<div class="admin-game-card">'
+        + '<div class="ag-info"><div class="ag-teams">' + statusBadge + esc(g.t1) + ' vs ' + esc(g.t2) + '</div>'
+        + '<div class="ag-meta">' + when + grpLabel + winnerText + '</div></div>'
+        + '<div class="ag-score"><span style="color:var(--green)">' + g.p1 + '</span> – <span style="color:var(--blue)">' + g.p2 + '</span></div>'
+        + '<div class="ag-btns">'
+        + scoreBtn
+        + '<button class="ag-edit-btn" onclick="openEditGame(\'' + g.code + '\')">✏️</button>'
+        + '<button class="ag-del-btn" onclick="adminDeleteGame(\'' + g.code + '\')">🗑</button>'
+        + '</div></div>';
+    });
+    el.innerHTML = html;
+  });
+}
+
+function openEditGame(code){
+  if(!isAdmin) return;
+  db.ref('games/' + code).once('value', snap => {
+    const g = snap.val();
+    if(!g){ alert('Game not found.'); return; }
+    document.getElementById('edit-game-code').value = code;
+    document.getElementById('edit-game-gk').value = g.groupKey || '';
+    document.getElementById('edit-t1-name').textContent = g.t1;
+    document.getElementById('edit-t2-name').textContent = g.t2;
+    document.getElementById('edit-p1').value = g.p1;
+    document.getElementById('edit-p2').value = g.p2;
+    document.getElementById('edit-status').value = g.status || 'finished';
+    document.getElementById('edit-game-modal').style.display = 'flex';
+  });
+}
+
+function closeEditModal(){
+  document.getElementById('edit-game-modal').style.display = 'none';
+}
+
+function saveEditedGame(){
+  if(!isAdmin) return;
+  const code = document.getElementById('edit-game-code').value;
+  const newP1 = parseInt(document.getElementById('edit-p1').value) || 0;
+  const newP2 = parseInt(document.getElementById('edit-p2').value) || 0;
+  const newStatus = document.getElementById('edit-status').value;
+  const gk = document.getElementById('edit-game-gk').value;
+
+  db.ref('games/' + code).once('value', snap => {
+    const g = snap.val();
+    if(!g){ alert('Game not found.'); return; }
+    const wasFinished = g.status === 'finished';
+    g.p1 = newP1;
+    g.p2 = newP2;
+    g.status = newStatus;
+    db.ref('games/' + code).set(g).then(() => {
+      if(gk){
+        if(newStatus === 'finished'){
+          db.ref('standings/' + gk + '/matches/' + code).set({ t1:g.t1, t2:g.t2, p1:newP1, p2:newP2, date:g.date }).then(() => {
+            recalcGroupStandings(gk);
+          });
+        } else if(wasFinished && newStatus === 'live'){
+          db.ref('standings/' + gk + '/matches/' + code).remove().then(() => {
+            recalcGroupStandings(gk);
+          });
+        }
+      }
+      closeEditModal();
+      loadAdminGames();
+    });
+  });
+}
+
+function adminDeleteGame(code){
+  if(!isAdmin) return;
+  if(!confirm('Delete this game permanently? This will also remove it from standings.')) return;
+
+  db.ref('games/' + code).once('value', snap => {
+    const g = snap.val();
+    if(!g) return;
+    const gk = g.groupKey;
+    db.ref('games/' + code).remove().then(() => {
+      if(gk){
+        db.ref('standings/' + gk + '/matches/' + code).remove().then(() => {
+          recalcGroupStandings(gk);
+        });
+      }
+      loadAdminGames();
+    });
+  });
+}
+
+function recalcGroupStandings(gk){
+  db.ref('standings/' + gk + '/matches').once('value', snap => {
+    const matches = snap.val() || {};
+    const teamStats = {};
+
+    function ensureTeam(name){
+      if(!teamStats[name]) teamStats[name] = { played:0, won:0, lost:0, pf:0, pa:0 };
+    }
+
+    Object.values(matches).forEach(m => {
+      ensureTeam(m.t1);
+      ensureTeam(m.t2);
+      teamStats[m.t1].played++;
+      teamStats[m.t2].played++;
+      teamStats[m.t1].pf += m.p1;
+      teamStats[m.t1].pa += m.p2;
+      teamStats[m.t2].pf += m.p2;
+      teamStats[m.t2].pa += m.p1;
+      if(m.p1 > m.p2){
+        teamStats[m.t1].won++;
+        teamStats[m.t2].lost++;
+      } else if(m.p2 > m.p1){
+        teamStats[m.t2].won++;
+        teamStats[m.t1].lost++;
+      }
+    });
+
+    db.ref('standings/' + gk + '/teams').set(teamStats);
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   ADMIN: EDIT TEAM NAME
+   ═══════════════════════════════════════════════════ */
+function editTeamName(groupKey, teamKey, oldName){
+  if(!isAdmin) return;
+  const newName = prompt('Edit team name:', oldName);
+  if(!newName || newName.trim() === '' || newName.trim() === oldName) return;
+  const trimmed = newName.trim();
+  db.ref('groups/' + groupKey + '/teams/' + teamKey).set(trimmed).then(() => {
+    loadAdminGroups();
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   UMPIRE LOGIN
+   ═══════════════════════════════════════════════════ */
+function umpireLogin(){
+  const pw = document.getElementById('pw-input').value;
+  if(pw === UMPIRE_PASSWORD){
+    isUmpire = true;
+    umpireName = document.getElementById('umpire-name-input').value.trim() || 'Umpire';
+    document.getElementById('pw-error').style.display = 'none';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('umpire-name-input').value = '';
+    updateRoleBadge();
+    showPage('umpire-dash');
+  } else {
+    document.getElementById('pw-error').style.display = 'block';
+  }
+}
+
+function umpireLogout(){
+  isUmpire = false;
+  isScoring = false;
+  isAdmin = false;
+  updateRoleBadge();
+  showPage('home');
+}
+
+document.getElementById('pw-input').addEventListener('keydown', function(e){
+  if(e.key==='Enter') umpireLogin();
+});
+
+/* ═══════════════════════════════════════════════════
+   SETUP: Load groups into dropdowns
+   ═══════════════════════════════════════════════════ */
+function loadSetupGroups(){
+  db.ref('groups').once('value', snap => {
+    cachedGroups = snap.val() || {};
+    const sel = document.getElementById('f-group');
+    sel.innerHTML = '<option value="">-- Select Group (optional) --</option>';
+    Object.entries(cachedGroups).forEach(([key, g]) => {
+      const cat = g.category ? ' ('+g.category+')' : '';
+      sel.innerHTML += '<option value="'+key+'">'+esc(g.name + cat)+'</option>';
+    });
+    document.getElementById('f-t1-sel').innerHTML = '<option value="">-- Pick group first --</option>';
+    document.getElementById('f-t2-sel').innerHTML = '<option value="">-- Pick group first --</option>';
+  });
+}
+
+function onGroupSelect(){
+  const groupKey = document.getElementById('f-group').value;
+  const sel1 = document.getElementById('f-t1-sel');
+  const sel2 = document.getElementById('f-t2-sel');
+  const fixturesArea = document.getElementById('fixtures-area');
+
+  if(!groupKey || !cachedGroups[groupKey] || !cachedGroups[groupKey].teams){
+    sel1.innerHTML = '<option value="">-- No teams --</option>';
+    sel2.innerHTML = '<option value="">-- No teams --</option>';
+    fixturesArea.style.display = 'none';
+    return;
+  }
+  const teams = cachedGroups[groupKey].teams;
+  let opts = '<option value="">-- Select Team --</option>';
+  Object.entries(teams).forEach(([tk, tn]) => {
+    opts += '<option value="'+esc(tn)+'">'+esc(tn)+'</option>';
+  });
+  sel1.innerHTML = opts;
+  sel2.innerHTML = opts;
+
+  // Generate and show round-robin fixtures
+  loadFixtures(groupKey);
+}
+
+/* ── Setup helpers ── */
+function pickServer(team){
+  firstServer = team;
+  document.getElementById('pick-t1').classList.toggle('picked', team===1);
+  document.getElementById('pick-t2').classList.toggle('picked', team===2);
+}
+
+function genCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for(let i=0;i<6;i++) code += chars[Math.floor(Math.random()*chars.length)];
+  return code;
+}
+
+/* ── Toss ── */
+function decideToss(team){
+  if(!G || !isScoring) return;
+  G.servingTeam = team;
+  G.serverNum = 2;
+  G.tossDecided = true;
+  db.ref('games/' + G.code).set(G);
+  render();
+}
+
+function randomToss(){
+  if(!G || !isScoring) return;
+  const winner = Math.random() < 0.5 ? 1 : 2;
+  const teamName = winner === 1 ? G.t1 : G.t2;
+  const resultEl = document.getElementById('toss-result');
+  const coinBtn = document.querySelector('.toss-flip-btn');
+  if(coinBtn) coinBtn.disabled = true;
+  if(resultEl) resultEl.innerHTML = '<span style="color:var(--yellow)">🪙 Flipping...</span>';
+  setTimeout(function(){
+    if(resultEl) resultEl.innerHTML = '🎉 <span style="color:var(--green)">' + esc(teamName) + '</span> serves first!';
+    setTimeout(function(){
+      if(coinBtn) coinBtn.disabled = false;
+      decideToss(winner);
+    }, 1200);
+  }, 800);
+}
+
+/* ── Re-service: 4 players, 3 each per game ── */
+function getPlayerNames(){
+  if(!G) return ['P1','P2','P3','P4'];
+  var t1Parts = G.t1.split(' & '), t2Parts = G.t2.split(' & ');
+  var p1 = (t1Parts[0]||'Player 1').trim();
+  var p2 = (t1Parts[1]||'Player 2').trim();
+  var p3 = (t2Parts[0]||'Player 3').trim();
+  var p4 = (t2Parts[1]||'Player 4').trim();
+  return [p1,p2,p3,p4];
+}
+
+function renderReserviceGrid(showControls){
+  var grid = document.getElementById('rs-grid');
+  var names = getPlayerNames();
+  var keys = ['rsP1','rsP2','rsP3','rsP4'];
+  var teams = [1,1,2,2]; // P1,P2 = team1; P3,P4 = team2
+  var colors = ['var(--green)','var(--green)','var(--blue)','var(--blue)'];
+  var servingTeam = G.servingTeam;
+  var html = '';
+  for(var i=0;i<4;i++){
+    var count = G[keys[i]] || 0;
+    var isServing = teams[i] === servingTeam;
+    var inactiveClass = isServing ? '' : ' rs-inactive';
+    var dots = '';
+    for(var d=0;d<3;d++){
+      dots += '<div class="rs-dot'+(d<count?' used':'')+'" style="border-color:'+colors[i]+';'+(d<count?'background:'+colors[i]:'')+'"></div>';
+    }
+    var btns = '';
+    if(showControls && isServing){
+      btns = '<button class="rs-minus" onclick="reserviceChange('+i+',-1)">−</button>'
+        + '<button class="rs-plus" onclick="reserviceChange('+i+',1)" style="background:'+colors[i]+'">+</button>';
+    }
+    html += '<div class="rs-player'+inactiveClass+'">'
+      + '<span class="rs-pname" style="color:'+colors[i]+'">'+esc(names[i])+'</span>'
+      + '<div class="rs-dots">'+dots+'</div>'
+      + btns
+      + '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function reserviceChange(playerIndex, delta){
+  if(!G || G.status !== 'live' || !isScoring || (G.deviceId !== DEVICE_ID && !isAdmin)) return;
+  var keys = ['rsP1','rsP2','rsP3','rsP4'];
+  var key = keys[playerIndex];
+  var cur = G[key] || 0;
+  var next = cur + delta;
+  if(next < 0 || next > 3) return;
+  G[key] = next;
+  db.ref('games/' + G.code).set(G);
+  render();
+}
+
+/* ── Admin enter live game ── */
+function adminEnterGame(code){
+  if(!isAdmin) return;
+  _openGameAsUmpire(code);
+}
+
+/* ═══════════════════════════════════════════════════
+   FIXTURES: Auto-generated round-robin matches
+   ═══════════════════════════════════════════════════ */
+function loadFixtures(groupKey){
+  const fixturesArea = document.getElementById('fixtures-area');
+  const fixturesList = document.getElementById('fixtures-list');
+  const fixturesCount = document.getElementById('fixtures-count');
+
+  const g = cachedGroups[groupKey];
+  if(!g || !g.teams){
+    fixturesArea.style.display = 'none';
+    return;
+  }
+
+  const teamNames = Object.values(g.teams);
+  if(teamNames.length < 2){
+    fixturesArea.style.display = 'none';
+    return;
+  }
+
+  // Generate all round-robin pairs
+  const pairs = [];
+  for(let i = 0; i < teamNames.length; i++){
+    for(let j = i + 1; j < teamNames.length; j++){
+      pairs.push([teamNames[i], teamNames[j]]);
+    }
+  }
+
+  fixturesArea.style.display = 'block';
+  fixturesList.innerHTML = '<div class="loading"><div class="spin"></div><br>Loading fixtures...</div>';
+
+  // Check which matches are already completed
+  db.ref('standings/' + groupKey + '/matches').once('value', snap => {
+    const doneMatches = snap.val() || {};
+    const doneSet = new Set();
+    Object.values(doneMatches).forEach(m => {
+      // Create a normalized key so order doesn't matter
+      const key = [m.t1, m.t2].sort().join('|||');
+      doneSet.add(key);
+    });
+
+    // Also check live games for this group
+    db.ref('games').orderByChild('groupKey').equalTo(groupKey).once('value', liveSnap => {
+      const liveGames = liveSnap.val() || {};
+      const liveSet = new Set();
+      Object.values(liveGames).forEach(lg => {
+        if(lg.status === 'live'){
+          const key = [lg.t1, lg.t2].sort().join('|||');
+          liveSet.add(key);
+        }
+      });
+
+      let doneCount = 0;
+      let html = '';
+      pairs.forEach(([t1, t2], idx) => {
+        const key = [t1, t2].sort().join('|||');
+        const isDone = doneSet.has(key);
+        const isLive = liveSet.has(key);
+        if(isDone) doneCount++;
+
+        const cardClass = isDone ? 'fixture-card done' : 'fixture-card';
+        const statusHtml = isDone
+          ? '<span class="fx-status fx-done">✓ Done</span>'
+          : isLive
+            ? '<span class="fx-status" style="background:var(--yellow);color:#111">⏳ Live</span>'
+            : '<span class="fx-status fx-pending">▶ Start</span>';
+        const click = (!isDone && !isLive)
+          ? 'onclick="startFixtureMatch(\''+esc(t1).replace(/'/g,"\\'")+'\',' +
+            '\''+esc(t2).replace(/'/g,"\\'")+'\',' +
+            '\''+groupKey+'\')"'
+          : '';
+
+        html += '<div class="'+cardClass+'" '+click+'>'
+          + '<div><div class="fx-teams">'+esc(t1)+'</div>'
+          + '<div class="fx-vs">vs</div>'
+          + '<div class="fx-teams">'+esc(t2)+'</div></div>'
+          + statusHtml + '</div>';
+      });
+
+      fixturesCount.textContent = '(' + doneCount + '/' + pairs.length + ' done)';
+      fixturesList.innerHTML = html;
+    });
+  });
+}
+
+function startFixtureMatch(t1, t2, groupKey){
+  if(!isUmpire) return;
+  if(!confirm('Start match:\n' + t1 + '  vs  ' + t2 + '\n\nPlay to 11 points?')) return;
+
+  const code = genCode();
+  const groupName = cachedGroups[groupKey] ? cachedGroups[groupKey].name : '';
+
+  G = {
+    code: code, t1: t1, t2: t2, win: 11,
+    p1: 0, p2: 0,
+    servingTeam: 1, serverNum: 2,
+    tossDecided: false,
+    rsP1: 0, rsP2: 0, rsP3: 0, rsP4: 0,
+    status: 'live',
+    date: new Date().toISOString(),
+    deviceId: DEVICE_ID,
+    groupKey: groupKey,
+    groupName: groupName,
+    category: (cachedGroups[groupKey] && cachedGroups[groupKey].category) ? cachedGroups[groupKey].category : '',
+    umpireName: umpireName
+  };
+
+  undoLog = [];
+  isScoring = true;
+  currentGameCode = code;
+
+  db.ref('games/' + code).set(G);
+  localStorage.setItem('pb_active_game', code);
+  document.getElementById('share-code').value = code;
+
+  if(watchRef) watchRef.off();
+  watchRef = db.ref('games/' + code);
+  watchRef.on('value', snap => {
+    const data = snap.val();
+    if(data){ G = data; render(); }
+  });
+
+  render();
+  showPage('score');
+}
+
+/* ═══════════════════════════════════════════════════
+   START GAME
+   ═══════════════════════════════════════════════════ */
+function startGame(){
+  if(!isUmpire) return;
+
+  const groupKey = document.getElementById('f-group').value;
+  const selT1 = document.getElementById('f-t1-sel').value;
+  const selT2 = document.getElementById('f-t2-sel').value;
+  const customT1 = document.getElementById('f-t1').value.trim();
+  const customT2 = document.getElementById('f-t2').value.trim();
+
+  const t1 = selT1 || customT1 || 'Team 1';
+  const t2 = selT2 || customT2 || 'Team 2';
+
+  if(t1 === t2){
+    alert('Team 1 and Team 2 cannot be the same!');
+    return;
+  }
+
+  const win = parseInt(document.getElementById('f-win').value);
+  const code = genCode();
+  const groupName = (groupKey && cachedGroups[groupKey]) ? cachedGroups[groupKey].name : '';
+
+  G = {
+    code: code, t1: t1, t2: t2, win: win,
+    p1: 0, p2: 0,
+    servingTeam: 1, serverNum: 2,
+    tossDecided: false,
+    rsP1: 0, rsP2: 0, rsP3: 0, rsP4: 0,
+    status: 'live',
+    date: new Date().toISOString(),
+    deviceId: DEVICE_ID,
+    groupKey: groupKey || '',
+    groupName: groupName,
+    category: (groupKey && cachedGroups[groupKey] && cachedGroups[groupKey].category) ? cachedGroups[groupKey].category : '',
+    umpireName: umpireName
+  };
+
+  undoLog = [];
+  isScoring = true;
+  currentGameCode = code;
+
+  db.ref('games/' + code).set(G);
+  localStorage.setItem('pb_active_game', code);
+  document.getElementById('share-code').value = code;
+  document.getElementById('f-t1').value = '';
+  document.getElementById('f-t2').value = '';
+
+  if(watchRef) watchRef.off();
+  watchRef = db.ref('games/' + code);
+  watchRef.on('value', snap => {
+    const data = snap.val();
+    if(data){ G = data; render(); }
+  });
+
+  render();
+  showPage('score');
+}
+
+/* ═══════════════════════════════════════════════════
+   UMPIRE GAME LIST
+   ═══════════════════════════════════════════════════ */
+function loadUmpireGames(){
+  const el = document.getElementById('umpire-game-list');
+  el.innerHTML = '<div class="loading"><div class="spin"></div><br>Loading...</div>';
+
+  db.ref('games').orderByChild('status').equalTo('live').once('value', snap => {
+    const games = snap.val();
+    if(!games){
+      el.innerHTML = '<p class="empty">No live games. Start one!</p>';
+      return;
+    }
+    let html = '';
+    Object.values(games).forEach(g => {
+      const isMine = g.deviceId === DEVICE_ID;
+      const canOpen = isMine || isAdmin;
+      const label = isMine ? ' · <span style="color:var(--green)">YOUR GAME</span>' : isAdmin ? ' · <span style="color:var(--purple)">ADMIN ACCESS</span>' : ' · <span style="color:var(--dim)">Other device</span>';
+      const click = canOpen ? 'onclick="umpireOpenGame(\''+g.code+'\')" style="cursor:pointer"' : 'style="cursor:default;opacity:.6"';
+      const grpLabel = g.groupName ? ' · '+esc(g.groupName) : '';
+      html += '<div class="game-card" '+click+'>'
+        +'<div><div class="teams"><span class="live-dot"></span>'+esc(g.t1)+' vs '+esc(g.t2)+'</div>'
+        +'<div class="meta">Code: <b>'+g.code+'</b> · To '+g.win+grpLabel+label+'</div></div>'
+        +'<div class="fscore"><span class="s1">'+g.p1+'</span> – <span class="s2">'+g.p2+'</span></div></div>';
+    });
+    el.innerHTML = html;
+  });
+}
+
+function umpireOpenGame(code){
+  if(!isUmpire) return;
+  db.ref('games/' + code).once('value', snap => {
+    const data = snap.val();
+    if(!data) return;
+    if(!isAdmin && data.deviceId && data.deviceId !== DEVICE_ID){
+      alert('This game is being scored on another device. You cannot edit it.');
+      return;
+    }
+    _openGameAsUmpire(code);
+  });
+}
+
+function _openGameAsUmpire(code){
+  isScoring = true;
+  currentGameCode = code;
+  undoLog = [];
+  localStorage.setItem('pb_active_game', code);
+
+  if(watchRef) watchRef.off();
+  watchRef = db.ref('games/' + code);
+  watchRef.on('value', snap => {
+    const data = snap.val();
+    if(data){ G = data; render(); }
+  });
+
+  document.getElementById('share-code').value = code;
+  showPage('score');
+}
+
+/* ═══════════════════════════════════════════════════
+   LIVE GAMES LIST (Spectator)
+   ═══════════════════════════════════════════════════ */
+function loadLiveGamesList(){
+  const el = document.getElementById('live-games-area');
+  el.innerHTML = '<div class="loading"><div class="spin"></div><br>Loading live games...</div>';
+
+  if(liveListRef) liveListRef.off();
+  liveListRef = db.ref('games');
+
+  liveListRef.on('value', snap => {
+    const games = snap.val();
+    if(!games){
+      el.innerHTML = '<p class="empty">No live games right now.</p>';
+      return;
+    }
+    let html = '';
+    let count = 0;
+    Object.values(games).forEach(g => {
+      if(g.status !== 'live') return;
+      count++;
+      const grpLabel = g.groupName ? ' · '+esc(g.groupName) : '';
+      html += '<div class="game-card" onclick="spectatorWatch(\''+g.code+'\')">'
+        +'<div><div class="teams"><span class="live-dot"></span>'+esc(g.t1)+' vs '+esc(g.t2)+'</div>'
+        +'<div class="meta">Code: <b>'+g.code+'</b> · To '+g.win+grpLabel+'</div></div>'
+        +'<div class="fscore"><span class="s1">'+g.p1+'</span> – <span class="s2">'+g.p2+'</span></div></div>';
+    });
+    if(!count) html = '<p class="empty">No live games right now.</p>';
+    el.innerHTML = html;
+  });
+}
+
+function stopListening(){
+  if(liveListRef){ liveListRef.off(); liveListRef = null; }
+}
+
+/* ── Spectator Watch ── */
+function spectatorWatch(code){
+  isScoring = false;
+  currentGameCode = code;
+  undoLog = [];
+  if(!isUmpire) isScoring = false;
+
+  if(watchRef) watchRef.off();
+  if(liveListRef){ liveListRef.off(); liveListRef = null; }
+
+  watchRef = db.ref('games/' + code);
+  watchRef.on('value', snap => {
+    const data = snap.val();
+    if(!data){
+      alert('Game not found.');
+      showPage('live-list');
+      return;
+    }
+    G = data;
+    render();
+  });
+
+  showPage('score');
+}
+
+function watchByCode(){
+  const code = document.getElementById('watch-code').value.trim().toUpperCase();
+  if(!code){ alert('Enter a game code'); return; }
+  spectatorWatch(code);
+}
+
+/* ── Back from scoreboard ── */
+function backFromScore(){
+  if(watchRef){ watchRef.off(); watchRef = null; }
+  if(!G || G.status === 'finished'){
+    localStorage.removeItem('pb_active_game');
+  }
+  G = null;
+  isScoring = false;
+  if(isUmpire) showPage('umpire-dash');
+  else showPage('home');
+}
+
+/* ═══════════════════════════════════════════════════
+   RENDER SCOREBOARD
+   ═══════════════════════════════════════════════════ */
+function render(){
+  if(!G) return;
+
+  const live = G.status === 'live';
+  const tossNeeded = G.tossDecided === false && live;
+  const isOwner = G.deviceId === DEVICE_ID || isAdmin;
+  const showControls = isUmpire === true && isScoring === true && live && isOwner;
+
+  // ── Phase 1: Toss screen vs Main scoreboard ──
+  const tossScreen = document.getElementById('toss-screen');
+  const mainBoard = document.getElementById('main-scoreboard');
+
+  if(showControls && tossNeeded){
+    tossScreen.style.display = 'block';
+    mainBoard.style.display = 'none';
+    document.getElementById('ts-t1').textContent = G.t1;
+    document.getElementById('ts-t2').textContent = G.t2;
+    document.getElementById('toss-t1-name').textContent = G.t1;
+    document.getElementById('toss-t2-name').textContent = G.t2;
+    document.getElementById('ts-target').textContent = 'To ' + G.win;
+    var tsGrp = document.getElementById('ts-group-tag');
+    if(G.groupName){ tsGrp.textContent = G.groupName; tsGrp.style.display = 'inline-block'; }
+    else { tsGrp.style.display = 'none'; }
+    var tsUmp = document.getElementById('ts-umpire-info');
+    if(G.umpireName){ document.getElementById('ts-umpire-name').textContent = G.umpireName; tsUmp.style.display = 'block'; }
+    else { tsUmp.style.display = 'none'; }
+    return;
+  }
+
+  // ── Phase 2: Main scoreboard ──
+  tossScreen.style.display = 'none';
+  mainBoard.style.display = 'block';
+
+  document.getElementById('s-t1').textContent = G.t1;
+  document.getElementById('s-t2').textContent = G.t2;
+  document.getElementById('s-p1').textContent = G.p1;
+  document.getElementById('s-p2').textContent = G.p2;
+  document.getElementById('s-target').textContent = 'To ' + G.win;
+
+  const grpTag = document.getElementById('s-group-tag');
+  if(G.groupName){
+    grpTag.textContent = G.groupName;
+    grpTag.style.display = 'inline-block';
+  } else {
+    grpTag.style.display = 'none';
+  }
+
+  const umpInfo = document.getElementById('s-umpire-info');
+  if(G.umpireName){
+    document.getElementById('s-umpire-name').textContent = G.umpireName;
+    umpInfo.style.display = 'block';
+  } else {
+    umpInfo.style.display = 'none';
+  }
+
+  const servingName = G.servingTeam === 1 ? G.t1 : G.t2;
+  document.getElementById('s-serve-team').textContent = servingName;
+  document.getElementById('s-serve-num').textContent = '#' + G.serverNum;
+  document.getElementById('box-t1').classList.toggle('serving', G.servingTeam === 1);
+  document.getElementById('box-t2').classList.toggle('serving', G.servingTeam === 2);
+
+  const sScore = G.servingTeam === 1 ? G.p1 : G.p2;
+  const rScore = G.servingTeam === 1 ? G.p2 : G.p1;
+  document.getElementById('s-call').textContent = sScore + ' – ' + rScore + ' – ' + G.serverNum;
+
+  const st = document.getElementById('s-status');
+  const w = document.getElementById('s-winner');
+
+  // Win margin box
+  const mBox = document.getElementById('margin-box');
+  const mLabel = document.getElementById('margin-label');
+  const mVal = document.getElementById('margin-val');
+  const diff = Math.abs(G.p1 - G.p2);
+  const maxScore = Math.max(G.p1, G.p2);
+  const leading = G.p1 > G.p2 ? G.t1 : G.p2 > G.p1 ? G.t2 : null;
+
+  if(live){
+    st.textContent = 'LIVE'; st.className = 'tag live';
+    w.classList.add('hide');
+
+    // Show "needs X to win" or "leading by X"
+    if(diff === 0){
+      mLabel.textContent = 'Game is tied';
+      const need = G.win - maxScore;
+      mVal.textContent = need > 0 ? (need + ' more point' + (need > 1 ? 's' : '') + ' each to reach ' + G.win) : 'Next point with 2-pt lead wins!';
+      mBox.classList.remove('hide');
+    } else {
+      const trailer = G.p1 < G.p2 ? G.t1 : G.t2;
+      const trailScore = Math.min(G.p1, G.p2);
+      const needToTie = maxScore - trailScore;
+      const needToWin = Math.max(G.win - trailScore, maxScore + 2 - trailScore);
+      mLabel.textContent = leading + ' leads by ' + diff;
+      mVal.textContent = trailer + ' needs ' + needToTie + ' to tie, ' + needToWin + ' to win';
+      mBox.classList.remove('hide');
+    }
+  } else {
+    st.textContent = 'FINISHED'; st.className = 'tag'; st.style.background='var(--red)'; st.style.color='#fff';
+    const winner = G.p1 > G.p2 ? G.t1 : G.p2 > G.p1 ? G.t2 : 'Tied';
+    w.textContent = winner === 'Tied' ? 'Game Tied!' : '🏆 ' + winner + ' Wins!';
+    w.classList.remove('hide');
+
+    // Show final win margin
+    if(diff > 0){
+      mLabel.textContent = '🏆 Won by margin of';
+      mVal.textContent = diff + ' point' + (diff > 1 ? 's' : '') + ' (' + G.p1 + ' – ' + G.p2 + ')';
+      mBox.classList.remove('hide');
+    } else {
+      mBox.classList.add('hide');
+    }
+  }
+
+  const winEligible = (G.p1 >= G.win || G.p2 >= G.win) && Math.abs(G.p1 - G.p2) >= 2;
+
+  // Rally buttons: hide when win reached
+  const showRally = showControls && !winEligible;
+  document.getElementById('rally-btns').style.display = showRally ? 'flex' : 'none';
+
+  // More drawer contents
+  document.getElementById('sb-actions').style.display = showControls ? 'flex' : 'none';
+  document.getElementById('share-box').style.display = (isUmpire === true && isScoring === true && isOwner) ? 'block' : 'none';
+  document.getElementById('more-toggle-btn').style.display = 'block';
+
+  // Re-service counter (Womens Double & Mix Double) — 4 players, 3 each
+  const rsArea = document.getElementById('reservice-area');
+  const cat = (G.category || '').toLowerCase();
+  const showReservice = (cat.indexOf('womens') !== -1 || cat.indexOf('mix') !== -1) && live;
+  rsArea.style.display = showReservice ? 'block' : 'none';
+  if(showReservice){
+    renderReserviceGrid(showControls);
+  }
+
+  const banner = document.getElementById('s-winner');
+  if(live && winEligible){
+    const leading = G.p1 > G.p2 ? G.t1 : G.t2;
+    banner.textContent = '🏆 ' + leading + ' has won! Press End Match to finalize.';
+    banner.classList.remove('hide');
+  } else if(live){
+    banner.classList.add('hide');
+  }
+}
+
+function toggleMoreDrawer(){
+  var d = document.getElementById('more-drawer');
+  var b = document.getElementById('more-toggle-btn');
+  if(d.classList.contains('open')){
+    d.classList.remove('open');
+    b.textContent = '▼ More Options';
+  } else {
+    d.classList.add('open');
+    b.textContent = '▲ Less';
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   SCORING
+   ═══════════════════════════════════════════════════ */
+function rallyPoint(){
+  if(!G || G.status !== 'live' || !isScoring || (G.deviceId !== DEVICE_ID && !isAdmin)) return;
+  undoLog.push({ p1:G.p1, p2:G.p2, servingTeam:G.servingTeam, serverNum:G.serverNum, status:G.status, rsP1:G.rsP1||0, rsP2:G.rsP2||0, rsP3:G.rsP3||0, rsP4:G.rsP4||0 });
+  if(G.servingTeam === 1) G.p1++; else G.p2++;
+  db.ref('games/' + G.code).set(G);
+  render();
+  sfxPoint();
+  if(navigator.vibrate) navigator.vibrate(30);
+}
+
+function rallySideOut(){
+  if(!G || G.status !== 'live' || !isScoring || (G.deviceId !== DEVICE_ID && !isAdmin)) return;
+  undoLog.push({ p1:G.p1, p2:G.p2, servingTeam:G.servingTeam, serverNum:G.serverNum, status:G.status, rsP1:G.rsP1||0, rsP2:G.rsP2||0, rsP3:G.rsP3||0, rsP4:G.rsP4||0 });
+  if(G.serverNum === 1){
+    G.serverNum = 2;
+  } else {
+    G.servingTeam = G.servingTeam === 1 ? 2 : 1;
+    G.serverNum = 1;
+  }
+  db.ref('games/' + G.code).set(G);
+  render();
+  sfxSideOut();
+  if(navigator.vibrate) navigator.vibrate([30,50,30]);
+}
+
+function undo(){
+  if(!G || undoLog.length === 0 || !isScoring || (G.deviceId !== DEVICE_ID && !isAdmin)) return;
+  const prev = undoLog.pop();
+  G.p1 = prev.p1; G.p2 = prev.p2;
+  G.servingTeam = prev.servingTeam;
+  G.serverNum = prev.serverNum;
+  G.status = prev.status;
+  G.rsP1 = prev.rsP1 || 0;
+  G.rsP2 = prev.rsP2 || 0;
+  G.rsP3 = prev.rsP3 || 0;
+  G.rsP4 = prev.rsP4 || 0;
+  db.ref('games/' + G.code).set(G);
+  render();
+}
+
+function endGame(){
+  if(!G || !isScoring || (G.deviceId !== DEVICE_ID && !isAdmin)) return;
+  if(!confirm('End this game?')) return;
+  G.status = 'finished';
+  saveToHistory();
+  updateStandings(G);
+  db.ref('games/' + G.code).set(G);
+  localStorage.removeItem('pb_active_game');
+  render();
+  sfxWin();
+}
+
+function copyCode(){
+  const input = document.getElementById('share-code');
+  input.select();
+  navigator.clipboard.writeText(input.value).then(()=>{
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(()=>btn.textContent='Copy Game Code',1500);
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   STANDINGS / POINTS TABLE
+   ═══════════════════════════════════════════════════ */
+function updateStandings(game){
+  if(!game.groupKey) return;
+  const gk = game.groupKey;
+  const matchId = game.code;
+
+  // Save match result under standings
+  db.ref('standings/' + gk + '/matches/' + matchId).set({
+    t1: game.t1, t2: game.t2,
+    p1: game.p1, p2: game.p2,
+    date: game.date
+  });
+
+  // Recalculate all team stats for this group
+  db.ref('standings/' + gk + '/matches').once('value', snap => {
+    const matches = snap.val() || {};
+    const teamStats = {};
+
+    function ensureTeam(name){
+      if(!teamStats[name]){
+        teamStats[name] = { played:0, won:0, lost:0, pf:0, pa:0 };
+      }
+    }
+
+    Object.values(matches).forEach(m => {
+      ensureTeam(m.t1);
+      ensureTeam(m.t2);
+      teamStats[m.t1].played++;
+      teamStats[m.t2].played++;
+      teamStats[m.t1].pf += m.p1;
+      teamStats[m.t1].pa += m.p2;
+      teamStats[m.t2].pf += m.p2;
+      teamStats[m.t2].pa += m.p1;
+      if(m.p1 > m.p2){
+        teamStats[m.t1].won++;
+        teamStats[m.t2].lost++;
+      } else if(m.p2 > m.p1){
+        teamStats[m.t2].won++;
+        teamStats[m.t1].lost++;
+      }
+    });
+
+    db.ref('standings/' + gk + '/teams').set(teamStats);
+  });
+}
+
+function loadStandings(){
+  const el = document.getElementById('standings-area');
+  el.innerHTML = '<div class="loading"><div class="spin"></div><br>Loading standings...</div>';
+
+  if(standingsRef) standingsRef.off();
+
+  // Load groups first, then standings
+  db.ref('groups').once('value', grpSnap => {
+    const groups = grpSnap.val();
+    if(!groups){
+      el.innerHTML = '<p class="empty">No groups created yet. Ask admin to set up groups.</p>';
+      return;
+    }
+
+    standingsRef = db.ref('standings');
+    standingsRef.on('value', snap => {
+      const standings = snap.val() || {};
+      let html = '';
+
+      Object.entries(groups).forEach(([gk, g]) => {
+        const catLabel = g.category ? ' <span style="font-size:.75rem;color:var(--purple);font-weight:400">('+esc(g.category)+')</span>' : '';
+        html += '<div class="standings-group"><h3>'+esc(g.name)+catLabel+'</h3>';
+
+        const teamStats = (standings[gk] && standings[gk].teams) ? standings[gk].teams : {};
+
+        // Also include teams from group definition that haven't played yet
+        if(g.teams){
+          Object.values(g.teams).forEach(tn => {
+            if(!teamStats[tn]){
+              teamStats[tn] = { played:0, won:0, lost:0, pf:0, pa:0 };
+            }
+          });
+        }
+
+        const sorted = Object.entries(teamStats).sort((a,b) => {
+          // Primary: most wins
+          if(b[1].won !== a[1].won) return b[1].won - a[1].won;
+          // Tiebreaker: lower total points conceded (pa = points against = conceded)
+          if(a[1].pa !== b[1].pa) return a[1].pa - b[1].pa;
+          // Further tie: higher points for
+          return b[1].pf - a[1].pf;
+        });
+
+        if(sorted.length === 0){
+          html += '<p class="empty">No teams in this group yet.</p>';
+        } else {
+          html += '<table class="standings-tbl"><tr><th>Pos</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>PF</th><th>PA</th></tr>';
+          sorted.forEach(([name, s], idx) => {
+            const pos = idx + 1;
+            const posClass = pos===1?'pos-1':pos===2?'pos-2':pos===3?'pos-3':'pos-n';
+            const rowClass = pos <= 2 ? 'qualify-row' : 'elim-row';
+            html += '<tr class="'+rowClass+'"><td><span class="pos-badge '+posClass+'">'+pos+'</span></td>'
+              +'<td style="text-align:left;font-weight:600">'+esc(name)+'</td>'
+              +'<td>'+s.played+'</td><td style="color:var(--green);font-weight:700">'+s.won+'</td>'
+              +'<td style="color:var(--red)">'+s.lost+'</td>'
+              +'<td>'+s.pf+'</td><td>'+s.pa+'</td></tr>';
+          });
+          html += '</table>';
+        }
+
+        // Show match results
+        const matches = (standings[gk] && standings[gk].matches) ? standings[gk].matches : {};
+        const mList = Object.values(matches);
+        if(mList.length > 0){
+          html += '<details style="margin-top:.4rem"><summary style="color:var(--dim);font-size:.8rem;cursor:pointer">Match Results ('+mList.length+')</summary>';
+          mList.forEach(m => {
+            const w = m.p1 > m.p2 ? m.t1 : m.p2 > m.p1 ? m.t2 : 'Tied';
+            html += '<div style="font-size:.8rem;color:var(--dim);padding:.2rem 0">'+esc(m.t1)+' <span style="color:var(--green)">'+m.p1+'</span> – <span style="color:var(--blue)">'+m.p2+'</span> '+esc(m.t2)+' ('+esc(w)+')</div>';
+          });
+          html += '</details>';
+        }
+
+        html += '</div>';
+      });
+
+      el.innerHTML = html;
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   HISTORY
+   ═══════════════════════════════════════════════════ */
+function getHistory(){
+  try { return JSON.parse(localStorage.getItem('pb_history') || '[]'); }
+  catch { return []; }
+}
+
+function saveToHistory(){
+  const h = getHistory();
+  h.unshift({ t1:G.t1, t2:G.t2, p1:G.p1, p2:G.p2, win:G.win, date:G.date, code:G.code, groupName:G.groupName||'' });
+  if(h.length > 100) h.length = 100;
+  localStorage.setItem('pb_history', JSON.stringify(h));
+}
+
+function loadHistory(){
+  const h = getHistory();
+  const el = document.getElementById('hist-list');
+  if(!h.length){ el.innerHTML = '<p class="empty">No games yet.</p>'; return; }
+  el.innerHTML = h.map((g,i) => {
+    const d = new Date(g.date);
+    const when = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    const winner = g.p1 > g.p2 ? g.t1 : g.p2 > g.p1 ? g.t2 : 'Tied';
+    const delBtn = isUmpire ? '<button class="del-btn" title="Delete" onclick="deleteGame('+i+')">✕</button>' : '';
+    const grpLabel = g.groupName ? ' · '+esc(g.groupName) : '';
+    return '<div class="game-card" style="cursor:default">'+delBtn+'<div><div class="teams">'+esc(g.t1)+' vs '+esc(g.t2)+'</div><div class="meta">Doubles · To '+g.win+' · '+when+' · Winner: '+esc(winner)+grpLabel+'</div></div><div class="fscore"><span class="s1">'+g.p1+'</span> – <span class="s2">'+g.p2+'</span></div></div>';
+  }).join('');
+  document.getElementById('clear-hist-btn').style.display = isUmpire ? 'block' : 'none';
+}
+
+function deleteGame(index){
+  if(!isUmpire){ alert('Only umpires can delete games.'); return; }
+  if(!confirm('Delete this game from history?')) return;
+  const h = getHistory();
+  h.splice(index, 1);
+  localStorage.setItem('pb_history', JSON.stringify(h));
+  loadHistory();
+}
+
+function exportToExcel(){
+  const h = getHistory();
+  if(!h.length){ alert('No games to export.'); return; }
+  let table = '<table><tr><th>Date</th><th>Team 1</th><th>Team 2</th><th>Score 1</th><th>Score 2</th><th>Play To</th><th>Winner</th><th>Group</th><th>Game Code</th></tr>';
+  h.forEach(g => {
+    const d = new Date(g.date);
+    const when = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    const winner = g.p1 > g.p2 ? g.t1 : g.p2 > g.p1 ? g.t2 : 'Tied';
+    table += '<tr><td>'+when+'</td><td>'+esc(g.t1)+'</td><td>'+esc(g.t2)+'</td><td>'+g.p1+'</td><td>'+g.p2+'</td><td>'+g.win+'</td><td>'+esc(winner)+'</td><td>'+esc(g.groupName||'')+'</td><td>'+(g.code||'')+'</td></tr>';
+  });
+  table += '</table>';
+  const blob = new Blob(['<html><head><meta charset="UTF-8"></head><body>'+table+'</body></html>'], {type:'application/vnd.ms-excel'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'pickleball_history.xls';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearHistory(){
+  if(!isUmpire){ alert('Only umpires can clear history.'); return; }
+  if(!confirm('Delete all past games?')) return;
+  localStorage.removeItem('pb_history');
+  loadHistory();
+}
+
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+/* ═══════════════════════════════════════════════════
+   DEEP LINK + AUTO-RESUME
+   ═══════════════════════════════════════════════════ */
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if(code && /^[A-Z0-9]{4,8}$/i.test(code)){
+    spectatorWatch(code.toUpperCase());
+    return;
+  }
+  const activeCode = localStorage.getItem('pb_active_game');
+  if(activeCode){
+    db.ref('games/' + activeCode).once('value', snap => {
+      const data = snap.val();
+      if(!data || data.status !== 'live') {
+        localStorage.removeItem('pb_active_game');
+        return;
+      }
+      if(data.deviceId !== DEVICE_ID){
+        localStorage.removeItem('pb_active_game');
+        return;
+      }
+      G = data;
+      currentGameCode = activeCode;
+      const home = document.getElementById('pg-home');
+      const banner = document.createElement('div');
+      banner.style.cssText = 'background:var(--card);border:2px solid var(--yellow);border-radius:var(--r);padding:1rem;text-align:center;margin-bottom:1rem';
+      banner.innerHTML = '<p style="color:var(--yellow);font-weight:700;margin-bottom:.5rem">⚠️ Active game: '+esc(data.t1)+' vs '+esc(data.t2)+' ('+data.p1+'-'+data.p2+')</p>'
+        +'<button class="start-btn umpire" onclick="resumeActiveGame()">🔄 Resume Game (Umpire Login Required)</button>';
+      home.insertBefore(banner, home.firstChild.nextSibling);
+    });
+  }
+})();
+
+function resumeActiveGame(){
+  const activeCode = localStorage.getItem('pb_active_game');
+  if(!activeCode) return;
+  if(!isUmpire){
+    showPage('umpire-login');
+    const origLogin = umpireLogin;
+    umpireLogin = function(){
+      const pw = document.getElementById('pw-input').value;
+      if(pw === UMPIRE_PASSWORD){
+        isUmpire = true;
+        umpireName = document.getElementById('umpire-name-input').value.trim() || 'Umpire';
+        document.getElementById('pw-error').style.display = 'none';
+        document.getElementById('pw-input').value = '';
+        document.getElementById('umpire-name-input').value = '';
+        updateRoleBadge();
+        _openGameAsUmpire(activeCode);
+        showPage('score');
+        umpireLogin = origLogin;
+      } else {
+        document.getElementById('pw-error').style.display = 'block';
+      }
+    };
+    return;
+  }
+  _openGameAsUmpire(activeCode);
+  showPage('score');
+}
+
+document.addEventListener('dblclick', function(e){ e.preventDefault(); }, {passive:false});
+
+/* ═══════════════════════════════════════════════════
+   HOME – More drawer toggle
+   ═══════════════════════════════════════════════════ */
+function toggleHomeMore(){
+  var c = document.getElementById('home-more-content');
+  var b = document.querySelector('.home-more-toggle');
+  c.classList.toggle('open');
+  b.textContent = c.classList.contains('open') ? '▲ More' : '▼ More';
+}
+
+/* ═══════════════════════════════════════════════════
+   POSITION CALCULATOR
+   ═══════════════════════════════════════════════════ */
+var calcGroupsCache = {};
+var calcStandingsCache = {};
+
+function initCalc(){
+  document.getElementById('calc-result-area').innerHTML = '';
+  document.getElementById('calc-current').style.display = 'none';
+  document.getElementById('calc-step2').style.display = 'none';
+  document.getElementById('calc-step3').style.display = 'none';
+  document.getElementById('calc-step4').style.display = 'none';
+
+  db.ref('groups').once('value', snap => {
+    calcGroupsCache = snap.val() || {};
+    var sel = document.getElementById('calc-group');
+    sel.innerHTML = '<option value="">-- Select Group --</option>';
+    Object.entries(calcGroupsCache).forEach(function(e){
+      var gk = e[0], g = e[1];
+      var cat = g.category ? ' (' + g.category + ')' : '';
+      sel.innerHTML += '<option value="'+gk+'">'+esc(g.name + cat)+'</option>';
+    });
+  });
+}
+
+function onCalcGroupSelect(){
+  var gk = document.getElementById('calc-group').value;
+  document.getElementById('calc-result-area').innerHTML = '';
+  document.getElementById('calc-current').style.display = 'none';
+  document.getElementById('calc-step3').style.display = 'none';
+  document.getElementById('calc-step4').style.display = 'none';
+  if(!gk){ document.getElementById('calc-step2').style.display = 'none'; return; }
+
+  var g = calcGroupsCache[gk];
+  var teamNames = g.teams ? Object.values(g.teams) : [];
+  var sel = document.getElementById('calc-team');
+  sel.innerHTML = '<option value="">-- Select Team --</option>';
+  teamNames.forEach(function(tn){ sel.innerHTML += '<option value="'+esc(tn)+'">'+esc(tn)+'</option>'; });
+  document.getElementById('calc-step2').style.display = 'block';
+}
+
+function onCalcTeamSelect(){
+  var gk = document.getElementById('calc-group').value;
+  var myTeam = document.getElementById('calc-team').value;
+  document.getElementById('calc-result-area').innerHTML = '';
+  document.getElementById('calc-current').style.display = 'none';
+  document.getElementById('calc-step4').style.display = 'none';
+  if(!myTeam){ document.getElementById('calc-step3').style.display = 'none'; return; }
+
+  // Load standings + matches to find remaining opponents
+  db.ref('standings/' + gk).once('value', snap => {
+    calcStandingsCache = snap.val() || {};
+    var matches = calcStandingsCache.matches || {};
+    var doneSet = {};
+    Object.values(matches).forEach(function(m){
+      var k = [m.t1, m.t2].sort().join('|||');
+      doneSet[k] = true;
+    });
+
+    var g = calcGroupsCache[gk];
+    var teamNames = g.teams ? Object.values(g.teams) : [];
+    var remaining = [];
+    teamNames.forEach(function(tn){
+      if(tn === myTeam) return;
+      var k = [myTeam, tn].sort().join('|||');
+      if(!doneSet[k]) remaining.push(tn);
+    });
+
+    var sel = document.getElementById('calc-opponent');
+    sel.innerHTML = '<option value="">-- Select Opponent --</option>';
+    if(remaining.length === 0){
+      sel.innerHTML = '<option value="">No remaining matches</option>';
+    } else {
+      remaining.forEach(function(tn){ sel.innerHTML += '<option value="'+esc(tn)+'">'+esc(tn)+'</option>'; });
+    }
+    document.getElementById('calc-step3').style.display = 'block';
+  });
+}
+
+function onCalcOpponentSelect(){
+  var opp = document.getElementById('calc-opponent').value;
+  document.getElementById('calc-result-area').innerHTML = '';
+  document.getElementById('calc-current').style.display = 'none';
+  if(!opp){ document.getElementById('calc-step4').style.display = 'none'; return; }
+  document.getElementById('calc-step4').style.display = 'block';
+}
+
+function calcSortTeams(teamStats){
+  return Object.entries(teamStats).sort(function(a,b){
+    if(b[1].won !== a[1].won) return b[1].won - a[1].won;
+    if(a[1].pa !== b[1].pa) return a[1].pa - b[1].pa;
+    return b[1].pf - a[1].pf;
+  });
+}
+
+function calcGetPosition(sorted, teamName){
+  for(var i = 0; i < sorted.length; i++){
+    if(sorted[i][0] === teamName) return i + 1;
+  }
+  return sorted.length;
+}
+
+function runCalc(){
+  var gk = document.getElementById('calc-group').value;
+  var myTeam = document.getElementById('calc-team').value;
+  var opponent = document.getElementById('calc-opponent').value;
+  var targetPos = parseInt(document.getElementById('calc-target-pos').value);
+  var winScore = parseInt(document.getElementById('calc-win-score').value);
+
+  if(!gk || !myTeam || !opponent) return;
+
+  var g = calcGroupsCache[gk];
+  var teamNames = g.teams ? Object.values(g.teams) : [];
+  var matches = (calcStandingsCache && calcStandingsCache.matches) ? calcStandingsCache.matches : {};
+
+  // Build current stats from matches
+  var baseStats = {};
+  teamNames.forEach(function(tn){
+    baseStats[tn] = { played:0, won:0, lost:0, pf:0, pa:0 };
+  });
+  var doneSet = {};
+  Object.values(matches).forEach(function(m){
+    if(!baseStats[m.t1]) baseStats[m.t1] = { played:0, won:0, lost:0, pf:0, pa:0 };
+    if(!baseStats[m.t2]) baseStats[m.t2] = { played:0, won:0, lost:0, pf:0, pa:0 };
+    baseStats[m.t1].played++; baseStats[m.t2].played++;
+    baseStats[m.t1].pf += m.p1; baseStats[m.t1].pa += m.p2;
+    baseStats[m.t2].pf += m.p2; baseStats[m.t2].pa += m.p1;
+    if(m.p1 > m.p2){ baseStats[m.t1].won++; baseStats[m.t2].lost++; }
+    else if(m.p2 > m.p1){ baseStats[m.t2].won++; baseStats[m.t1].lost++; }
+    var k = [m.t1, m.t2].sort().join('|||');
+    doneSet[k] = true;
+  });
+
+  // Show current standings
+  var curSorted = calcSortTeams(JSON.parse(JSON.stringify(baseStats)));
+  var curPos = calcGetPosition(curSorted, myTeam);
+  var curHtml = '<b>Current Standings (before your match):</b><table><tr><th>Pos</th><th>Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th></tr>';
+  curSorted.forEach(function(e, i){
+    var cls = e[0] === myTeam ? ' class="hl"' : '';
+    curHtml += '<tr'+cls+'><td>'+(i+1)+'</td><td style="text-align:left">'+esc(e[0])+'</td><td>'+e[1].won+'</td><td>'+e[1].lost+'</td><td>'+e[1].pf+'</td><td>'+e[1].pa+'</td></tr>';
+  });
+  curHtml += '</table>';
+  var curEl = document.getElementById('calc-current');
+  curEl.innerHTML = curHtml;
+  curEl.style.display = 'block';
+
+  // Find ALL remaining matches (not just ours)
+  var allRemaining = [];
+  for(var i = 0; i < teamNames.length; i++){
+    for(var j = i+1; j < teamNames.length; j++){
+      var k = [teamNames[i], teamNames[j]].sort().join('|||');
+      if(!doneSet[k]) allRemaining.push({ t1:teamNames[i], t2:teamNames[j] });
+    }
+  }
+
+  // Separate our match from other remaining matches
+  var ourMatch = null;
+  var otherRemaining = [];
+  allRemaining.forEach(function(m){
+    var k = [m.t1, m.t2].sort().join('|||');
+    var ourK = [myTeam, opponent].sort().join('|||');
+    if(k === ourK) ourMatch = m;
+    else otherRemaining.push(m);
+  });
+
+  if(!ourMatch){
+    document.getElementById('calc-result-area').innerHTML = '<div class="calc-result"><p style="color:var(--red)">This match has already been played or these teams are not in the same group.</p></div>';
+    return;
+  }
+
+  // Strategy: simulate our match with varying margins
+  // For other remaining matches, test worst-case (outcomes that hurt our team's position the most)
+  var resultHtml = '';
+  var minWinMargin = -1;
+  var bestScore = '';
+
+  // Test our team winning with margins from 1 upward
+  // Also test losing scenario
+  var scenarios = [];
+
+  // Scenario: Our team wins by margin 1,2,3...up to winScore-0
+  for(var margin = 1; margin <= winScore; margin++){
+    var myPF = winScore;
+    var myPA = winScore - margin;
+    if(myPA < 0) myPA = 0;
+    scenarios.push({ myPF: myPF, myPA: myPA, label: myTeam + ' wins ' + myPF + '-' + myPA });
+  }
+  // Also test: narrower wins like e.g. 12-10, 13-11 etc.
+  // And losing scenario
+  for(var margin = 1; margin <= winScore; margin++){
+    var myPF2 = winScore - margin;
+    if(myPF2 < 0) myPF2 = 0;
+    var myPA2 = winScore;
+    scenarios.push({ myPF: myPF2, myPA: myPA2, label: opponent + ' wins ' + myPA2 + '-' + myPF2 });
+  }
+
+  // For each scenario, simulate worst-case for other remaining matches
+  function simulateWorstCase(stats, myTeam, targetPos, otherMatches){
+    // For each other remaining match, try all possible outcomes and find worst position for myTeam
+    if(otherMatches.length === 0){
+      var sorted = calcSortTeams(stats);
+      return calcGetPosition(sorted, myTeam);
+    }
+
+    // With many remaining matches, full enumeration explodes. Limit to reasonable count.
+    // Heuristic: for each match, try 3 outcomes: t1 wins big, t2 wins big, close game
+    // Then take worst-case for myTeam
+    var worstPos = 1;
+    var m = otherMatches[0];
+    var rest = otherMatches.slice(1);
+
+    // Outcomes to try: t1 wins winScore-0, t2 wins winScore-0, t1 wins winScore-(winScore-1)
+    var outcomes = [
+      { w: m.t1, l: m.t2, wf: winScore, lf: 0 },
+      { w: m.t2, l: m.t1, wf: winScore, lf: 0 },
+      { w: m.t1, l: m.t2, wf: winScore, lf: winScore - 1 },
+      { w: m.t2, l: m.t1, wf: winScore, lf: winScore - 1 }
+    ];
+
+    outcomes.forEach(function(o){
+      var s2 = JSON.parse(JSON.stringify(stats));
+      if(!s2[o.w]) s2[o.w] = { played:0, won:0, lost:0, pf:0, pa:0 };
+      if(!s2[o.l]) s2[o.l] = { played:0, won:0, lost:0, pf:0, pa:0 };
+      s2[o.w].played++; s2[o.l].played++;
+      s2[o.w].won++; s2[o.l].lost++;
+      s2[o.w].pf += o.wf; s2[o.w].pa += o.lf;
+      s2[o.l].pf += o.lf; s2[o.l].pa += o.wf;
+      var pos = simulateWorstCase(s2, myTeam, targetPos, rest);
+      if(pos > worstPos) worstPos = pos;
+    });
+
+    return worstPos;
+  }
+
+  function simulateBestCase(stats, myTeam, targetPos, otherMatches){
+    if(otherMatches.length === 0){
+      var sorted = calcSortTeams(stats);
+      return calcGetPosition(sorted, myTeam);
+    }
+    var bestPos = 999;
+    var m = otherMatches[0];
+    var rest = otherMatches.slice(1);
+    var outcomes = [
+      { w: m.t1, l: m.t2, wf: winScore, lf: 0 },
+      { w: m.t2, l: m.t1, wf: winScore, lf: 0 },
+      { w: m.t1, l: m.t2, wf: winScore, lf: winScore - 1 },
+      { w: m.t2, l: m.t1, wf: winScore, lf: winScore - 1 }
+    ];
+    outcomes.forEach(function(o){
+      var s2 = JSON.parse(JSON.stringify(stats));
+      if(!s2[o.w]) s2[o.w] = { played:0, won:0, lost:0, pf:0, pa:0 };
+      if(!s2[o.l]) s2[o.l] = { played:0, won:0, lost:0, pf:0, pa:0 };
+      s2[o.w].played++; s2[o.l].played++;
+      s2[o.w].won++; s2[o.l].lost++;
+      s2[o.w].pf += o.wf; s2[o.w].pa += o.lf;
+      s2[o.l].pf += o.lf; s2[o.l].pa += o.wf;
+      var pos = simulateBestCase(s2, myTeam, targetPos, rest);
+      if(pos < bestPos) bestPos = pos;
+    });
+    return bestPos;
+  }
+
+  // Limit other remaining matches to avoid combinatorial explosion
+  var otherToSim = otherRemaining.length > 4 ? otherRemaining.slice(0, 4) : otherRemaining;
+
+  var foundMinWin = -1;
+  var foundScore = '';
+  var verdicts = [];
+
+  // Check: if our team wins with each margin, what's the worst-case position?
+  for(var margin = winScore; margin >= 1; margin--){
+    var myPF = winScore;
+    var myPA = winScore - margin;
+    if(myPA < 0) myPA = 0;
+
+    var simStats = JSON.parse(JSON.stringify(baseStats));
+    // Apply our match result
+    if(!simStats[myTeam]) simStats[myTeam] = { played:0, won:0, lost:0, pf:0, pa:0 };
+    if(!simStats[opponent]) simStats[opponent] = { played:0, won:0, lost:0, pf:0, pa:0 };
+    simStats[myTeam].played++; simStats[opponent].played++;
+    simStats[myTeam].won++; simStats[opponent].lost++;
+    simStats[myTeam].pf += myPF; simStats[myTeam].pa += myPA;
+    simStats[opponent].pf += myPA; simStats[opponent].pa += myPF;
+
+    var worstPos = simulateWorstCase(simStats, myTeam, targetPos, otherToSim);
+    var bestPos = simulateBestCase(simStats, myTeam, targetPos, otherToSim);
+
+    verdicts.push({
+      margin: margin,
+      score: myPF + '-' + myPA,
+      worstPos: worstPos,
+      bestPos: bestPos
+    });
+  }
+
+  // Also check losing scenario
+  var loseStats = JSON.parse(JSON.stringify(baseStats));
+  if(!loseStats[myTeam]) loseStats[myTeam] = { played:0, won:0, lost:0, pf:0, pa:0 };
+  if(!loseStats[opponent]) loseStats[opponent] = { played:0, won:0, lost:0, pf:0, pa:0 };
+  loseStats[myTeam].played++; loseStats[opponent].played++;
+  loseStats[opponent].won++; loseStats[myTeam].lost++;
+  loseStats[myTeam].pf += 0; loseStats[myTeam].pa += winScore;
+  loseStats[opponent].pf += winScore; loseStats[opponent].pa += 0;
+  var loseWorst = simulateWorstCase(loseStats, myTeam, targetPos, otherToSim);
+  var loseBest = simulateBestCase(loseStats, myTeam, targetPos, otherToSim);
+
+  // Find minimum margin that GUARANTEES target position (worst-case <= target)
+  var guaranteed = null;
+  for(var v = verdicts.length - 1; v >= 0; v--){
+    if(verdicts[v].worstPos <= targetPos){
+      guaranteed = verdicts[v];
+      break;
+    }
+  }
+
+  // Find minimum margin that makes target POSSIBLE (best-case <= target)
+  var possible = null;
+  for(var v = verdicts.length - 1; v >= 0; v--){
+    if(verdicts[v].bestPos <= targetPos){
+      possible = verdicts[v];
+      break;
+    }
+  }
+
+  // Build result HTML
+  var rHtml = '<div class="calc-result">';
+  rHtml += '<h3>📊 Calculation Results</h3>';
+
+  var posLabel = targetPos === 1 ? '1st place' : '2nd place (qualify)';
+
+  if(otherRemaining.length === 0){
+    // Only our match remains – results are deterministic
+    rHtml += '<div class="scenario"><div class="sc-title">Only your match remains in the group</div>';
+    if(guaranteed){
+      rHtml += '<div class="sc-detail">Win by at least <b>' + guaranteed.margin + '</b> points to finish <b>' + posLabel + '</b>.</div>';
+      rHtml += '<div class="sc-verdict sc-qualify">✅ Win ' + guaranteed.score + ' or better → ' + posLabel + ' guaranteed</div>';
+    } else if(possible){
+      rHtml += '<div class="sc-detail">Even winning may not be enough depending on point difference. Win by at least <b>' + possible.margin + '</b> points for a chance.</div>';
+      rHtml += '<div class="sc-verdict sc-maybe">⚠️ Cannot guarantee ' + posLabel + '</div>';
+    }
+
+    // Check if losing still qualifies
+    if(loseBest <= targetPos){
+      rHtml += '<div class="sc-detail" style="margin-top:.5rem">Even if you <b>lose</b>, you can still finish at position ' + loseBest + '.</div>';
+    }
+    rHtml += '</div>';
+
+  } else {
+    // Other matches remain too
+    rHtml += '<div class="scenario"><div class="sc-title">⭐ Guaranteed ' + posLabel + '</div>';
+    if(guaranteed){
+      rHtml += '<div class="sc-detail">If ' + esc(myTeam) + ' beats ' + esc(opponent) + ' by at least <b>' + guaranteed.margin + '</b> points (' + guaranteed.score + '), you finish at position <b>' + targetPos + ' or better</b> no matter what happens in other matches.</div>';
+      rHtml += '<div class="sc-verdict sc-qualify">✅ Win by ' + guaranteed.margin + '+ → ' + posLabel + ' LOCKED</div>';
+    } else {
+      rHtml += '<div class="sc-detail">Unfortunately, winning alone <b>cannot guarantee</b> ' + posLabel + '. It depends on other match results too.</div>';
+      rHtml += '<div class="sc-verdict sc-noqualify">❌ No margin guarantees ' + posLabel + '</div>';
+    }
+    rHtml += '</div>';
+
+    rHtml += '<div class="scenario"><div class="sc-title">🎯 Minimum to have a chance</div>';
+    if(possible){
+      rHtml += '<div class="sc-detail">Win by at least <b>' + possible.margin + '</b> points (' + possible.score + ') and if other results go your way, you can finish at position <b>' + targetPos + '</b>.</div>';
+      rHtml += '<div class="sc-verdict sc-maybe">⚠️ Win by ' + possible.margin + '+ → ' + posLabel + ' possible (depends on other results)</div>';
+    } else {
+      rHtml += '<div class="sc-detail">Even winning this match cannot put you at position ' + targetPos + '.</div>';
+      rHtml += '<div class="sc-verdict sc-noqualify">❌ Position ' + targetPos + ' not achievable</div>';
+    }
+    rHtml += '</div>';
+
+    // Losing scenario
+    rHtml += '<div class="scenario"><div class="sc-title">📉 If you lose</div>';
+    if(loseBest <= targetPos){
+      rHtml += '<div class="sc-detail">Even if you lose, with favorable other results you could still finish at position ' + loseBest + '.</div>';
+      rHtml += '<div class="sc-verdict sc-maybe">⚠️ Qualification still possible even with a loss</div>';
+    } else {
+      rHtml += '<div class="sc-detail">A loss means you cannot finish at position ' + targetPos + ' or better.</div>';
+      rHtml += '<div class="sc-verdict sc-noqualify">❌ Must win to have any chance</div>';
+    }
+    rHtml += '</div>';
+
+    if(otherRemaining.length > 0){
+      rHtml += '<div style="font-size:.8rem;color:var(--dim);margin-top:.5rem">ℹ️ ' + otherRemaining.length + ' other match(es) still remaining in this group. Calculations account for all possible outcomes.</div>';
+    }
+  }
+
+  rHtml += '</div>';
+
+  // Summary card
+  if(guaranteed){
+    rHtml += '<div class="calc-summary"><div class="big-label">Minimum win margin needed for</div><div style="font-size:1.1rem;font-weight:700;color:var(--blue)">' + posLabel + '</div><div class="big-num">' + guaranteed.margin + '</div><div class="big-label">Win ' + guaranteed.score + ' or better</div></div>';
+  } else if(possible){
+    rHtml += '<div class="calc-summary"><div class="big-label">Win by at least</div><div class="big-num">' + possible.margin + '</div><div class="big-label">' + possible.score + ' — but depends on other results</div></div>';
+  }
+
+  document.getElementById('calc-result-area').innerHTML = rHtml;
+}
+
+</script>
+</body>
+</html>
